@@ -1,0 +1,32 @@
+# Credentials and local settings
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Local datasets, weights, and evaluation output
+/checkpoints/
+/data/
+/runs/
+/artifacts/
+*.safetensors
+*.pt
+*.pth
+
+# Editor and OS files
+*.swp
+*.swo
+.DS_Store
