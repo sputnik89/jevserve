@@ -1,0 +1,7 @@
+{
+  "source": "Handwritten local integration fixtures created for the fresh harness",
+  "split": "integration-only",
+  "license": "Project-authored examples",
+  "selection": "Three deliberately trivial requests, including a multi-question payload",
+  "research_evaluation": false
+}

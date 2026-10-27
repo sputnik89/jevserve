@@ -1,0 +1,59 @@
+{
+  "repo_id": "C-Tianyu/NanoJev",
+  "revision": "047b927b30882a1138fc504821b82ac145a4b81a",
+  "release_tag": "unified-games-v1",
+  "verified_date": "2026-10-27",
+  "manifest_sha256": "0337cb913df8e0438d0507ecdda9bf0c942a1364802c98a7620695b2153799c3",
+  "files": [
+    {
+      "path": "best.safetensors",
+      "bytes": 2385039280,
+      "sha256": "f68c47d66998231b86b7e91b4ed5e82ae23acf104c8b7cd6d165c3ac7b7ffe1b"
+    },
+    {
+      "path": "config.json",
+      "bytes": 8013,
+      "sha256": "901038b5f1785c748c3fb4d35131e910951f2178f9a8bf024ff57aca556a30e9"
+    },
+    {
+      "path": "backbone_config/config.json",
+      "bytes": 1417,
+      "sha256": "30c011854471509747858ac07ffb8a4dab2bc6c04035b184729b69500c557c54"
+    },
+    {
+      "path": "tokenizer/tokenizer.json",
+      "bytes": 11422650,
+      "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+    },
+    {
+      "path": "tokenizer/tokenizer_config.json",
+      "bytes": 692,
+      "sha256": "1cc816812993bff176eb4f7495433b736f06fba9b6e7b05cac7b4a1780650c95"
+    },
+    {
+      "path": "tokenizer/chat_template.jinja",
+      "bytes": 4168,
+      "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+    },
+    {
+      "path": "source/scripts/predict_toy_decisions.py",
+      "bytes": 17961,
+      "sha256": "6eedc49aaf9a81763677e3cff4e87fc4e499bfc5decf0bb4678f452f578dd92b"
+    },
+    {
+      "path": "source/scripts/train_toy_decisions.py",
+      "bytes": 20890,
+      "sha256": "4f39babd5575e43d7acf3eca357329a93c60041f334bc2bd7424929bf9c0da86"
+    },
+    {
+      "path": "source/LICENSE",
+      "bytes": 1077,
+      "sha256": "c69c1bb0b33112f68f9e8ef7e91dd38ec59066fcba3f62f70cbc8c9c83cf6a8e"
+    },
+    {
+      "path": "source/requirements-toy.txt",
+      "bytes": 135,
+      "sha256": "5e6a787df5dfffbd11ef238bf7a53f7cacca352e26e4f1d49ef1ea6427dc25b9"
+    }
+  ]
+}

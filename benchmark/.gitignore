@@ -1,0 +1,10 @@
+.venv/
+.venv-gpu/
+.venv-model-test/
+models/
+.cache/
+__pycache__/
+*.egg-info/
+artifacts/
+dist/
+build/
