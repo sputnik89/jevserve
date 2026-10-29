@@ -1,7 +1,7 @@
 # JevServe: Execution Planning for Structured Decision Inference
 
 **Status:** Proposed course project; hypotheses and evaluation targets are not measured results.  
-**Updated:** October 27, 2026.  
+**Updated:** October 29, 2026.
 **Starting point:** Fresh implementation and fresh experiments; all pre-existing project artifacts are obsolete.  
 **Resources:** One RTX 3090 with 24 GB GPU memory, subject to confirmed course-cluster access.  
 **Target completion:** December 17, 2026.
@@ -98,7 +98,7 @@ External libraries and upstream model implementations may be adopted after indep
 
 Write new run artifacts to clearly identified directories and record their provenance. Do not import prior results into the new benchmark. Keep saved-response caching outside timed execution so every measured request performs actual inference. Older files may remain on disk as historical material; their removal is not required by this plan.
 
-**Implementation setup:** The fresh [benchmark harness](benchmark/README.md) supplies request validation, frozen workloads, the three-metric replay runner, memory-accounting hooks, and isolated batching sweeps. The [GPU quick start](benchmark/GPU_QUICKSTART.md) provides the pinned NanoJev P0 executor, verified-release downloader, reproducible Linux environment, labeled dataset loaders, and token-calibrated synthetic generation. The full-checkpoint CUDA acceptance test and measurements must run on the course GPU. The CPU demo and local tiny-model tests are integration checks, not research results; P1 and the planner remain to be implemented.
+**Implementation setup:** The fresh [benchmark harness](benchmark/README.md) supplies request validation, frozen workloads, the three-metric replay runner, memory-accounting hooks, and isolated batching sweeps. The [GPU quick start](benchmark/GPU_QUICKSTART.md) provides pinned NanoJev P0 and state-prefix P1 executors, a verified-release downloader, reproducible Linux environment, labeled dataset loaders, and token-calibrated synthetic generation. A P0 development pilot and the full-checkpoint CUDA tests have run on the course RTX 3090. P1 implements state-only sharing with physically copied KV branches and defaults to FP32; a BF16 development decision mismatch is retained as a failed acceptance case. Compare strategies only at matching precision after workload-specific equivalence checks. The CPU demo and tiny-model tests are integration checks; packed-tree execution and the planner remain to be implemented.
 
 ## 5. Stage 1: Execution strategies
 

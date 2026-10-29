@@ -1,6 +1,6 @@
 # Run the real NanoJev benchmark on a GPU
 
-This path loads the trained NanoJev checkpoint and executes **P0: independent candidate paths**. It reports request throughput, allocated GPU memory, and request accuracy. It does not use the first-candidate CPU demo. Prefix-sharing P1 and the observation-driven planner are subsequent project work.
+This path loads the trained NanoJev checkpoint and executes **P0: independent candidate paths**. It reports request throughput, allocated GPU memory, and request accuracy. It does not use the first-candidate CPU demo. State-prefix P1 is available below. Packed-tree execution and the observation-driven planner remain subsequent work.
 
 ## Requirements
 
@@ -43,7 +43,7 @@ For the full-checkpoint CUDA acceptance test:
 JEVBENCH_CUDA_TEST=1 .venv-gpu/bin/python -m unittest discover -s tests -p test_cuda.py -v
 ```
 
-This compares adapter outputs with the unwrapped upstream predictor and checks that a measured replay records real allocated/reserved memory. It does not establish equivalence of any future P1 implementation.
+This compares adapter outputs with the unwrapped upstream predictor and checks that a measured replay records real allocated/reserved memory. For P1, also run the complete suite described below; this P0-only test does not establish P1 equivalence.
 
 ## Run labeled tasks
 
@@ -114,9 +114,39 @@ After preparing a workload, replay it with a bounded request-batch sweep:
 
 Each configuration gets a new process, with the budget applied before model construction. Failed configurations remain in `sweep.json` with logs. The budgets cap the **PyTorch allocator's reserved capacity**, not total GPU process memory. Allocated/reserved peaks and NVML process samples overlap and are never summed. NVML may be unavailable on a host or miss brief peaks; its status and boundary are recorded.
 
-P0 reports deduplicated physical model storage and other live allocator storage at model/backbone boundaries. It has no retained request-prefix pool. The residual category includes temporary/unattributed allocator storage, and these coarse snapshots may miss a transient internal peak; the allocator high-water mark remains the headline memory measurement. Detailed P1 pool occupancy will come from P1's own hooks.
+P0 reports deduplicated physical model storage and other live allocator storage at model/backbone boundaries. It has no retained request-prefix pool. The residual category includes temporary/unattributed allocator storage, and these coarse snapshots may miss a transient internal peak; the allocator high-water mark remains the headline memory measurement. P1 reports prefix/branch KV backing storage and retained candidate features separately from the allocator residual. Its dynamic caches have no preallocated pool.
 
 A request batch larger than the question microbatch limit can require multiple forwards. Do not interpret it as one giant GPU forward or assume larger request batches must improve throughput. Tune both settings on development workloads using the same tuning allowance for every strategy.
+
+## Cached-prefix P1
+
+`jevbench.cached_prefix:p1` implements **state-only sharing**. It tokenizes through the pinned upstream adapter, prefills each state once, then executes question/candidate suffixes against independent, physically copied KV branches. The original normalization, scalar head, attention-based choice head, Boolean encoding, and candidate ordering are preserved. Suffix position IDs start after the state prefix, and masks cover both prefix and suffix. All candidates of a question reach the decision head together.
+
+`batch_questions` caps complete questions **within one state**; `0` means all questions of that state. States and requests execute serially, even in a larger CLI request batch. There is no question-prefix sharing, cross-request reuse, preallocated pool, or CPU fallback. Caches and candidate features are released on success and failure. Copying, tokenization, heads, memory hooks, and cleanup all remain inside the timed call. Large fan-outs can exhaust memory because KV branches are physically copied; no memory or throughput improvement is assumed.
+
+**Use matching FP32 configurations for acceptance.** P1 defaults to FP32, unlike P0's original BF16 configuration. BF16 diagnostics pass on the small fixture, but the 128-request development pilot changed one ARC-Easy answer while leaving aggregate accuracy unchanged. Increasing the probability tolerance cannot fix a decoded-answer mismatch. Explicit BF16 remains an experimental setting and is not accepted for strategy comparisons on that workload.
+
+```sh
+JEVBENCH_CUDA_TEST=1 .venv-gpu/bin/python -m unittest discover -s tests -v
+
+.venv-gpu/bin/python -m jevbench tasks --partition dev --limit 64 \
+  --out artifacts/p1-dev-workload
+
+.venv-gpu/bin/python -m jevbench run --workload artifacts/p1-dev-workload \
+  --executor jevbench.nanojev:p0 --executor-config configs/nanojev-p0-fp32.json \
+  --device cuda:0 --batch-size 1 --warmup 1 --repeats 5 --out artifacts/p0-fp32
+
+.venv-gpu/bin/python -m jevbench run --workload artifacts/p1-dev-workload \
+  --executor jevbench.cached_prefix:p1 --executor-config configs/nanojev-p1.json \
+  --device cuda:0 --batch-size 1 --warmup 1 --repeats 5 --out artifacts/p1-fp32
+
+.venv-gpu/bin/python -m jevbench verify --reference artifacts/p0-fp32 \
+  --candidate artifacts/p1-fp32 --atol 0.00001 --out artifacts/p1-equivalence.json
+```
+
+The FP32 absolute tolerance above is the development acceptance threshold, not a guarantee for every shape or future backend. The verifier also requires identical decoded answers. Tiny CPU tests exercise ragged candidate sets, mixed Boolean/choice questions, repeated IDs, multiple states, exact prefix/suffix tokens and positions, cache isolation, nonzero attention-head weights, and cleanup after injected failure. The CUDA test compares full-checkpoint distributions in FP32/BF16 on diagnostics and checks real request-storage accounting. Broader workload equivalence remains a separate gate.
+
+On the course RTX 3090, all 42 tests passed. Matched FP32 P0/P1 runs passed `verify` on the 128-request development workload (five measured replays) and a 2,048-token state with four questions and eight candidates each (two measured replays). Maximum probability differences were below `6e-7`, with identical decoded answers. The initial P1 was slower on the short real requests and faster on that long synthetic request, while using more memory: the long P1 run peaked at 17.94 GiB allocated versus 5.53 GiB for P0. These are small development pilots, not a winner map or a tuned-policy comparison. Raw runs and the failed BF16 check are in the ignored `artifacts/remote-20261029-p1/` directory when available in this workspace.
 
 ## Pinned model and execution policy
 
@@ -126,13 +156,14 @@ The [public model release](https://huggingface.co/C-Tianyu/NanoJev/tree/047b927b
 - Immutable revision: `047b927b30882a1138fc504821b82ac145a4b81a` (`unified-games-v1`).
 - Weight SHA256: `f68c47d66998231b86b7e91b4ed5e82ae23acf104c8b7cd6d165c3ac7b7ffe1b`.
 - Original tokenizer, `DecisionPredictor`, `DecisionModel`, and attention-based choice head.
-- FP32 parameter storage, BF16 forward autocast, TF32 disabled, temperature 1, no prefix cache, no output-token generation.
+- P0 default: FP32 parameter storage, BF16 forward autocast, TF32 disabled, temperature 1, no prefix cache, no output-token generation.
+- P1 default: FP32 parameter storage and computation, TF32 disabled, temperature 1, state-prefix KV reuse, no output-token generation.
 
 The downloader selects only the required ten inference files (about 2.40 GB total), including the upstream MIT license. It does not restore the deleted historical checkout, download training packages, or reuse old results. The adapter verifies every selected file before importing the source and loading weights. It checks all state/question/candidate IDs through the harness response validator. Boolean probabilities use the original model; the harness applies its frozen `p(true) >= 0.5` rule rather than the upstream convenience `value` field's tie behavior.
 
-For separate FP32 acceptance runs, copy `configs/nanojev-p0.json` and change `precision` to `fp32`. Do not compare FP32 and BF16 performance as if they were identical execution settings. Use `--atol` chosen on development cases for any saved-distribution comparison; no universal BF16 tolerance is asserted here.
+For matching FP32 acceptance runs, use `configs/nanojev-p0-fp32.json` and `configs/nanojev-p1.json`. Do not compare FP32 and BF16 performance as if they were identical execution settings. Use `--atol` chosen on development cases for any saved-distribution comparison; no universal BF16 tolerance is asserted here.
 
-## What was checked locally
+## Validation status
 
 - GPU dependency resolution and hashes for Linux/Python 3.12.
 - Fresh download and hash verification of the pinned source, tokenizer, and configurations.
@@ -141,4 +172,4 @@ For separate FP32 acceptance runs, copy `configs/nanojev-p0.json` and change `pr
 - Fresh public dataset download/conversion and synthetic token-grid generation.
 - Harness measurement/scoring/accounting tests and shell syntax.
 
-The local machine has no CUDA. The full checkpoint's GPU forward, driver compatibility, NVML measurements, and capacity of each workload have **not** been run here. The scripts and opt-in CUDA acceptance test perform those checks on the target host; no GPU throughput or accuracy result is claimed yet.
+The local workstation has no usable CUDA. On October 29, 2026, the course `gpu33` RTX 3090 ran the pinned full checkpoint, CUDA/Qwen3 preflight, NVML sampling, and P0 smoke/development pilot successfully. The remote node has Python 3.12 but lacks `ensurepip`; its environment was bootstrapped in node-local `/tmp` because shared-home quota is too small for the runtime and weights. These are pilot checks, not capacity guarantees for the full grid. P1 validation and the known BF16 limitation are described above.

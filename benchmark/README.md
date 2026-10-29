@@ -2,9 +2,9 @@
 
 Fresh implementation of the measurement protocol in [PROJECT_PLAN.md](../PROJECT_PLAN.md), independent of the obsolete root package, tests, datasets, environments, and model downloads.
 
-The harness is a runner around an **executor**: an executor takes complete decision requests and returns candidate probabilities. Later, P0, P1, and the planner will implement this same interface. The runner freezes inputs, replays them, measures the three agreed metrics, and saves enough information to compare runs.
+The harness is a runner around an **executor**: an executor takes complete decision requests and returns candidate probabilities. P0 and P1 implement this interface; a future planner can use it too. The runner freezes inputs, replays them, measures the three agreed metrics, and saves enough information to compare runs.
 
-**GPU entry point: [GPU_QUICKSTART.md](GPU_QUICKSTART.md).** A real NanoJev P0 executor, pinned model downloader, hashed Linux dependency lock, GPU setup/launch scripts, labeled ARC-Easy/BoolQ loaders, and a token-calibrated shape generator are included. Model weights and datasets download on demand. Local tests exercise the pinned tokenizer and source with a tiny CPU model; full-checkpoint CUDA validation must run on the GPU host. P1 and the planner remain future research implementation work.
+**GPU entry point: [GPU_QUICKSTART.md](GPU_QUICKSTART.md).** Real NanoJev P0 and state-prefix P1 executors, a pinned model downloader, hashed Linux dependency lock, GPU setup/launch scripts, labeled ARC-Easy/BoolQ loaders, and a token-calibrated shape generator are included. Model weights and datasets download on demand. Local tests exercise the pinned tokenizer and source with a tiny CPU model; full-checkpoint CUDA validation must run on the GPU host. P1 defaults to FP32; BF16 has a known development-set decision mismatch. Packed-tree execution and the planner remain future work.
 
 The dependency-free CPU demo below remains available with Python 3.9+. It always picks the first candidate and tests the harness without measuring AI performance.
 
@@ -155,7 +155,7 @@ The ledger's reported-storage peak is **not necessarily the PyTorch allocator pe
 
 ## 6. Add alternative executors
 
-The supplied P0 executor is `jevbench.nanojev:p0`, configured by `configs/nanojev-p0.json`. It verifies source, tokenizer, configuration, and weight hashes before loading the upstream model. Its question microbatch limit preserves whole candidate sets, including the original attention-based choice head. Future P1/P2/planner executors use the same interface below.
+The supplied P0 executor is `jevbench.nanojev:p0`, configured by `configs/nanojev-p0.json`. It verifies source, tokenizer, configuration, and weight hashes before loading the upstream model. Its question microbatch limit preserves whole candidate sets, including the original attention-based choice head. The P1 factory is `jevbench.cached_prefix:p1`, configured by `configs/nanojev-p1.json`. It prefills each state once, copies the state KV tensors into independent candidate branches, and applies the original decision-head modules. Its complete-question microbatch limit applies within each state; states and requests execute serially. The default is FP32: compare against `configs/nanojev-p0-fp32.json`. Explicit BF16 remains available for investigation, but a near-tied development answer changed, so BF16 has not passed the acceptance gate. See the [P1 instructions](GPU_QUICKSTART.md#cached-prefix-p1) for validation and invocation. Future P2/planner executors use the same interface below.
 
 Provide an importable factory `module:factory(config, ledger)` returning an object with:
 
@@ -173,13 +173,13 @@ Load and validate the model in the factory, using the CUDA device selected by th
 
 `verify` compares saved distributions at a declared absolute tolerance **and** requires identical decoded answers for every candidate replay, relative to the first reference replay. It checks matching workload, checkpoint, tokenizer, and precision, plus complete runs and stable decisions across repetitions. Choose tolerances on development data separately for each precision before evaluating held-out requests.
 
-This comparison is an acceptance test, not request accuracy. It cannot detect a bug shared by both executors. Add model-specific tests for token paths, positions, visibility masks, candidate mapping, and decision-head inputs before accepting P1. The harness never automatically marks a run `winner_eligible`; retain the separate verification file with the experimental results and review these acceptance gates before making winner claims.
+This comparison is an acceptance test, not request accuracy. It cannot detect a bug shared by both executors. P1 includes model-specific tests for token paths, positions, padding masks, branch isolation, candidate mapping, decision heads, and cleanup on failure. Run them with the pinned libraries and the opt-in CUDA suite, then verify distributions on the chosen workload. The harness never automatically marks a run `winner_eligible`; retain the separate verification file with the experimental results and review these acceptance gates before making winner claims.
 
-The following remain before Stage 1 research measurements:
+The following remain before the full Stage 1 characterization:
 
-1. Run the supplied GPU setup and opt-in CUDA test against the pinned full checkpoint; inspect actual counters and NVML sampling on that host.
+1. Reproduce the supplied GPU setup and opt-in CUDA tests on each measurement host; inspect actual counters and NVML sampling. The course RTX 3090 has passed the 42-test suite, including P1.
 2. Freeze profiling/development/evaluation workloads with `tasks`, and synthetic shapes with `token-grid`; the loaders are implemented, but the final experimental sample sizes remain a research choice.
-3. Collect P0 measurements, then implement P1 and pass model-specific and complete-distribution checks before comparing strategies.
+3. Compare P0 and P1 at matching precision and pass complete-distribution and decoded-answer checks on each workload. The current P1 is state-only sharing with physical KV copies; characterize its overhead and capacity before selecting winners.
 
 The planner follows observations from that comparison. The local demo is solely a reproducible check that the measurement pipeline works.
 
@@ -190,6 +190,8 @@ The planner follows observations from that comparison. The local demo is solely 
 | `jevbench/contract.py` | Request validation, probability decoding, label-free model inputs |
 | `jevbench/workloads.py` | New imports, content hashes, synthetic fixtures |
 | `jevbench/executors.py` | Executor interface and explicit CPU demo |
+| `jevbench/cached_prefix.py` | P1 state-prefill, copied KV branches, original decision heads |
+| `tests/test_cached_prefix.py` | Tiny-model semantic tests and full-checkpoint CUDA acceptance |
 | `jevbench/runner.py` | Warm-up, timed replay, scoring, three-metric artifacts |
 | `jevbench/memory.py` | CUDA counters and physical-storage/pool accounting |
 | `jevbench/process_memory.py` | Optional per-process NVML sampling |
@@ -197,3 +199,5 @@ The planner follows observations from that comparison. The local demo is solely 
 | `tests/test_harness.py` | Measurement, failure, accounting, and CLI integration tests |
 
 Artifacts and the local environment are ignored by Git. No old results or downloaded models are consumed.
+
+The decision-head adaptation in `jevbench/cached_prefix.py` derives from the pinned OpenJev source. Its MIT notice is preserved in [NANOJEV_LICENSE.txt](jevbench/NANOJEV_LICENSE.txt).

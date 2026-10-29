@@ -17,4 +17,4 @@ where = ["."]
 include = ["jevbench*"]
 
 [tool.setuptools.package-data]
-jevbench = ["*-release.json"]
+jevbench = ["*-release.json", "NANOJEV_LICENSE.txt"]
