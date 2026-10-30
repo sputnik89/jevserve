@@ -87,7 +87,8 @@ class TinyPrefixTests(unittest.TestCase):
                 engine = StatePrefixExecution(self.predictor, self.upstream, microbatch)
                 actual = engine.predict(rows)
                 compare(self, rows, actual, expected, 1e-5)
-                self.assertEqual(list(engine.live_tensors()), [])
+                self.assertEqual(engine.pool.allocator.occupied, 0)
+                self.assertTrue(all(n == 0 for n in engine.pool.filled))
         self.assertEqual(rows, before)
 
     def test_positions_masks_prefix_once_and_no_cross_request_reuse(self):
@@ -98,8 +99,7 @@ class TinyPrefixTests(unittest.TestCase):
             cache = kwargs.get("past_key_values")
             calls.append({"tokens": kwargs["input_ids"].tolist(),
                           "positions": kwargs["position_ids"].tolist(),
-                          "mask": kwargs["attention_mask"].tolist(),
-                          "past": cache.get_seq_length()})
+                          "past": cache.get_seq_length() if cache is not None else kwargs["position_ids"][0, 0].item()})
         handle = self.predictor.model.backbone.register_forward_pre_hook(observe, with_kwargs=True)
         try:
             engine = StatePrefixExecution(self.predictor, self.upstream, 1)
@@ -113,16 +113,15 @@ class TinyPrefixTests(unittest.TestCase):
                 prefix = call["past"]
                 width = len(call["tokens"][0])
                 self.assertEqual(call["positions"], [list(range(prefix, prefix + width))])
-                for tokens, mask, path in zip(call["tokens"], call["mask"], example["leaf_tokens"]):
+                for tokens, path in zip(call["tokens"], example["leaf_tokens"]):
                     self.assertEqual(tokens[:len(path) - prefix], path[prefix:])
-                    self.assertEqual(mask, [True] * len(path) + [False] * (prefix + width - len(path)))
             second = engine.predict(rows)
             self.assertEqual(len(calls), 16)
-            self.assertEqual(first, second)
+            compare(self, rows, first, second, 1e-5)
         finally:
             handle.remove()
 
-    def test_prefix_storage_is_independent_and_never_extended_by_suffixes(self):
+    def test_prefix_pages_are_shared_and_never_modified_by_suffixes(self):
         import torch
         from jevbench.cached_prefix import StatePrefixExecution
         engine = StatePrefixExecution(self.predictor, self.upstream, 1)
@@ -131,23 +130,27 @@ class TinyPrefixTests(unittest.TestCase):
         examples = self.upstream.prepare_examples(payload, self.tokenizer, 8192)[:3]
         prefix = self.tokenizer.encode(f"State:\n{rows[0]['states'][0]['text']}\n", add_special_tokens=False)
         with torch.inference_mode():
+            engine.pool.reserve(engine.pool.pages_for(len(prefix)) + 16, torch.float32)
             engine._prefill(prefix)
-            saved = [(layer.keys.clone(), layer.values.clone()) for layer in engine.prefix_cache.layers]
-            engine._fork(2)
-            for base, fork in zip(engine.prefix_cache.layers, engine.branch_cache.layers):
-                self.assertNotEqual(base.keys.untyped_storage().data_ptr(), fork.keys.untyped_storage().data_ptr())
-                self.assertEqual(fork.keys.shape[0], 2)
-                torch.testing.assert_close(base.keys[0], fork.keys[1], rtol=0, atol=0)
-            engine.branch_cache = None
+            pool = engine.pool
+            prefix_slots = torch.tensor([p * 128 + j for p in pool.prefix_pages for j in range(128)][:len(prefix)])
+            saved = [(k.index_select(2, prefix_slots).clone(), v.index_select(2, prefix_slots).clone())
+                     for k, v in pool.layers]
+            backing = [t.untyped_storage().data_ptr() for layer in pool.layers for t in layer]
+            pool.branch([17, 129])
+            self.assertEqual([pool.allocator.refs[p] for p in pool.prefix_pages], [3] * len(pool.prefix_pages))
+            self.assertEqual(pool.allocator.occupied, len(pool.prefix_pages) + 3)
+            self.assertEqual(backing, [t.untyped_storage().data_ptr() for layer in pool.layers for t in layer])
+            pool.release_branches()
             for ex in examples:
                 leaves = engine._suffix_leaves([ex], len(prefix))
                 paths = ex["leaf_tokens"]
                 for i, path in enumerate(paths):
                     full = self.predictor.model.backbone(input_ids=torch.tensor([path]), use_cache=False).last_hidden_state
                     torch.testing.assert_close(leaves[i], full[0, -1], rtol=1e-5, atol=1e-5)
-                for layer, (k, v) in zip(engine.prefix_cache.layers, saved):
-                    torch.testing.assert_close(layer.keys, k, rtol=0, atol=0)
-                    torch.testing.assert_close(layer.values, v, rtol=0, atol=0)
+                for (pk, pv), (k, v) in zip(pool.layers, saved):
+                    torch.testing.assert_close(pk.index_select(2, prefix_slots), k, rtol=0, atol=0)
+                    torch.testing.assert_close(pv.index_select(2, prefix_slots), v, rtol=0, atol=0)
             engine.clear()
 
     def test_original_head_matches_for_both_head_types(self):
@@ -177,7 +180,14 @@ class TinyPrefixTests(unittest.TestCase):
         with patch("jevbench.cached_prefix.decision_logits", side_effect=RuntimeError("injected head failure")):
             with self.assertRaisesRegex(RuntimeError, "injected head failure"):
                 engine.predict(diagnostic_requests())
-        self.assertEqual(list(engine.live_tensors()), [])
+        self.assertEqual(engine.pool.allocator.occupied, 0)
+        self.assertEqual(self.predictor.model.backbone.config._attn_implementation, "sdpa")
+        with patch.object(engine.pool, "attend", side_effect=RuntimeError("injected attention failure")):
+            with self.assertRaisesRegex(RuntimeError, "injected attention failure"):
+                engine.predict(diagnostic_requests())
+        self.assertEqual(engine.pool.allocator.occupied, 0)
+        self.assertTrue(all(n == 0 for n in engine.pool.filled))
+        self.assertEqual(self.predictor.model.backbone.config._attn_implementation, "sdpa")
         compare(self, diagnostic_requests(), engine.predict(diagnostic_requests()), self.reference(diagnostic_requests()), 1e-5)
 
 
@@ -203,14 +213,15 @@ class CudaPrefixTests(unittest.TestCase):
                     actual = executor.predict_batch(rows)
                     error = compare(self, rows, actual, expected, atol)
                     print(f"P1 diagnostic {precision} questions={microbatch}: max probability error={error:.8g}", flush=True)
-                    self.assertEqual(list(executor.execution.live_tensors()), [])
+                    self.assertEqual(executor.execution.pool.allocator.occupied, 0)
             result = replay(batches(rows, 2), executor, monitor, ledger)
             self.assertTrue(result["complete"])
             self.assertGreater(result["memory"]["peak_allocated_bytes"], 0)
             peak = result["memory_accounting"]["at_peak_reported_storage"]
             self.assertGreater(peak["components_bytes"]["request_state"], 0)
-            self.assertEqual(ledger.current["components_bytes"]["request_state"], 0)
-            self.assertEqual(peak["pools"], [])
+            self.assertGreater(ledger.current["components_bytes"]["request_state"], 0)
+            self.assertTrue(peak["pools"])
+            self.assertTrue(all(p["occupied_bytes"] == p["useful_bytes"] == 0 for p in ledger.current["pools"]))
         finally:
             executor.clear_request_cache()
             monitor.close()

@@ -155,7 +155,7 @@ The ledger's reported-storage peak is **not necessarily the PyTorch allocator pe
 
 ## 6. Add alternative executors
 
-The supplied P0 executor is `jevbench.nanojev:p0`, configured by `configs/nanojev-p0.json`. It verifies source, tokenizer, configuration, and weight hashes before loading the upstream model. Its question microbatch limit preserves whole candidate sets, including the original attention-based choice head. The P1 factory is `jevbench.cached_prefix:p1`, configured by `configs/nanojev-p1.json`. It prefills each state once, copies the state KV tensors into independent candidate branches, and applies the original decision-head modules. Its complete-question microbatch limit applies within each state; states and requests execute serially. The default is FP32: compare against `configs/nanojev-p0-fp32.json`. Explicit BF16 remains available for investigation, but a near-tied development answer changed, so BF16 has not passed the acceptance gate. See the [P1 instructions](GPU_QUICKSTART.md#cached-prefix-p1) for validation and invocation. Future P2/planner executors use the same interface below.
+The supplied P0 executor is `jevbench.nanojev:p0`, configured by `configs/nanojev-p0.json`. It verifies source, tokenizer, configuration, and weight hashes before loading the upstream model. Its question microbatch limit preserves whole candidate sets, including the original attention-based choice head. The P1 factory is `jevbench.cached_prefix:p1`, configured by `configs/nanojev-p1.json`. It prefills each state once, stores state KV once in reference-counted pages read directly by compiled FlexAttention for every candidate, and applies the original decision-head modules. Its complete-question microbatch limit applies within each state; states and requests execute serially. The default is FP32: compare against `configs/nanojev-p0-fp32.json`. Explicit BF16 remains available for investigation, but a near-tied development answer changed, so BF16 has not passed the acceptance gate. See the [P1 instructions](GPU_QUICKSTART.md#cached-prefix-p1) for validation and invocation. Future P2/planner executors use the same interface below.
 
 Provide an importable factory `module:factory(config, ledger)` returning an object with:
 
@@ -177,9 +177,9 @@ This comparison is an acceptance test, not request accuracy. It cannot detect a 
 
 The following remain before the full Stage 1 characterization:
 
-1. Reproduce the supplied GPU setup and opt-in CUDA tests on each measurement host; inspect actual counters and NVML sampling. The course RTX 3090 has passed the 42-test suite, including P1.
+1. Reproduce the supplied GPU setup and opt-in CUDA tests on each measurement host; inspect actual counters and NVML sampling. The course RTX 3090 passed all 46 tests with the paged P1 backend, including compiled attention and the full checkpoint. Retain the log for the exact executor version.
 2. Freeze profiling/development/evaluation workloads with `tasks`, and synthetic shapes with `token-grid`; the loaders are implemented, but the final experimental sample sizes remain a research choice.
-3. Compare P0 and P1 at matching precision and pass complete-distribution and decoded-answer checks on each workload. The current P1 is state-only sharing with physical KV copies; characterize its overhead and capacity before selecting winners.
+3. Compare P0 and P1 at matching precision and pass complete-distribution and decoded-answer checks on each workload. The current P1 is state-only sharing through physical KV pages; characterize its overhead and capacity before selecting winners.
 
 The planner follows observations from that comparison. The local demo is solely a reproducible check that the measurement pipeline works.
 
@@ -190,7 +190,9 @@ The planner follows observations from that comparison. The local demo is solely 
 | `jevbench/contract.py` | Request validation, probability decoding, label-free model inputs |
 | `jevbench/workloads.py` | New imports, content hashes, synthetic fixtures |
 | `jevbench/executors.py` | Executor interface and explicit CPU demo |
-| `jevbench/cached_prefix.py` | P1 state-prefill, copied KV branches, original decision heads |
+| `jevbench/cached_prefix.py` | P1 state-prefill, paged suffix execution, original decision heads |
+| `jevbench/paged_attention.py` | Reference-counted KV pool, physical-page causal mask, compiled FlexAttention |
+| `tests/test_paged_attention.py` | Page ownership, boundary masks, branch isolation, CPU/CUDA attention checks |
 | `tests/test_cached_prefix.py` | Tiny-model semantic tests and full-checkpoint CUDA acceptance |
 | `jevbench/runner.py` | Warm-up, timed replay, scoring, three-metric artifacts |
 | `jevbench/memory.py` | CUDA counters and physical-storage/pool accounting |

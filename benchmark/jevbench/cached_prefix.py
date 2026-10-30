@@ -1,9 +1,4 @@
-"""P1: one state prefill, copied KV branches, and NanoJev's original heads.
-
-Only state prefixes are shared. Requests/states are processed independently;
-batch_questions bounds complete questions within a state. No cross-request cache,
-question-prefix sharing, pool, custom kernel, or CPU fallback is used.
-"""
+"""P1: one state prefill, shared paged KV, and NanoJev's original heads."""
 
 from .nanojev import NanoJevExecutor, pack_requests, unpack_response
 
@@ -57,10 +52,13 @@ class StatePrefixExecution:
             raise ValueError("P1 requires the pinned full-attention Qwen3 backbone")
         self.predictor, self.upstream = predictor, upstream
         self.batch_questions, self.capture = batch_questions, capture
-        self.prefix_cache = self.branch_cache = self.leaves = None
+        self.prefix_cache = self.leaves = None
+        from .paged_attention import PagedKV
+        self.pool = PagedKV(predictor.model.backbone, predictor.device)
 
     def live_tensors(self):
-        for cache in (self.prefix_cache, self.branch_cache):
+        yield from self.pool.tensors()
+        for cache in (self.prefix_cache,):
             if cache is not None:
                 for layer in cache.layers:
                     for name in ("keys", "values"):
@@ -71,7 +69,8 @@ class StatePrefixExecution:
             yield self.leaves
 
     def clear(self):
-        self.prefix_cache = self.branch_cache = self.leaves = None
+        self.prefix_cache = self.leaves = None
+        self.pool.clear()
         self.capture()
 
     def _prefill(self, prefix):
@@ -85,18 +84,9 @@ class StatePrefixExecution:
               position_ids=torch.arange(len(prefix), device=device)[None, :],
               past_key_values=self.prefix_cache, use_cache=True)
         self.capture()
-
-    def _fork(self, paths):
-        from transformers import DynamicCache
-
-        self.branch_cache = DynamicCache(config=self.predictor.model.backbone.config)
-        for i, layer in enumerate(self.prefix_cache.layers):
-            # DynamicLayer.update concatenates into new backing storage, even for
-            # an empty destination. expand is only a view; update makes the real
-            # per-path copies. Never mutate the reusable single-state cache.
-            self.branch_cache.update(layer.keys.expand(paths, -1, -1, -1),
-                                     layer.values.expand(paths, -1, -1, -1), i)
-            self.capture()
+        self.pool.store_prefix(self.prefix_cache, len(prefix))
+        self.prefix_cache = None
+        self.capture()
 
     def _suffix_leaves(self, examples, prefix_length):
         import torch
@@ -109,18 +99,19 @@ class StatePrefixExecution:
                             dtype=torch.long, device=predictor.device)
         for i, path in enumerate(paths):
             tokens[i, :len(path)] = torch.tensor(path, device=predictor.device)
-        # Each branch sees its entire prefix and only its own causal suffix.
-        # Right padding follows P0; real suffix positions start at prefix_length.
-        attention = (torch.arange(prefix_length + width, device=predictor.device)[None, :]
-                     < (prefix_length + lengths[:, None]))
         positions = torch.arange(prefix_length, prefix_length + width, device=predictor.device)[None, :]
-        self._fork(len(paths))
-        result = predictor.model.backbone(input_ids=tokens, attention_mask=attention,
-                                          position_ids=positions, past_key_values=self.branch_cache,
-                                          use_cache=True)
-        self.leaves = result.last_hidden_state[torch.arange(len(paths), device=predictor.device), lengths - 1]
-        del result
-        self.branch_cache = None
+        self.pool.branch([len(p) for p in paths])
+        self.capture()
+        backbone = predictor.model.backbone
+        original_attention = backbone.config._attn_implementation
+        try:
+            backbone.config._attn_implementation = "jevbench_paged"
+            result = backbone(input_ids=tokens, position_ids=positions, past_key_values=None, use_cache=False)
+            self.leaves = result.last_hidden_state[torch.arange(len(paths), device=predictor.device), lengths - 1]
+            del result
+        finally:
+            backbone.config._attn_implementation = original_attention
+            self.pool.release_branches()
         self.capture()
         return self.leaves
 
@@ -149,10 +140,17 @@ class StatePrefixExecution:
             with torch.inference_mode():
                 for state, prefix, group in prepared:
                     answers = {}
+                    batches = list(upstream.complete_question_batches(group, self.batch_questions))
+                    capacity = self.pool.pages_for(len(prefix)) + max(
+                        sum(self.pool.pages_for(len(p) - len(prefix)) for ex in batch for p in ex["leaf_tokens"])
+                        for batch in batches)
+                    dtype = torch.bfloat16 if predictor.precision == "bf16" else torch.float32
+                    self.pool.reserve(capacity, dtype)
+                    self.capture()
                     with torch.autocast(predictor.device.type, dtype=torch.bfloat16,
                                         enabled=predictor.precision == "bf16"):
                         self._prefill(prefix)
-                    for batch in upstream.complete_question_batches(group, self.batch_questions):
+                    for batch in batches:
                         with torch.autocast(predictor.device.type, dtype=torch.bfloat16,
                                             enabled=predictor.precision == "bf16"):
                             logits, _ = decision_logits(predictor.model, batch, self._suffix_leaves(batch, len(prefix)))
@@ -181,7 +179,7 @@ class CachedPrefixExecutor(NanoJevExecutor):
         # it against P0 FP32, never against P0's BF16 default.
         super().__init__({"precision": "fp32", **config}, ledger)
         self.execution = StatePrefixExecution(self.predictor, self.upstream, self.batch_questions, self._capture)
-        # Observe KV growth after every decoder layer as well as fork, leaf, and
+        # Observe KV growth after every decoder layer as well as page allocation, leaf, and
         # release boundaries. Internal transient allocations remain in residual.
         for layer in self.predictor.model.backbone.layers:
             self.handles.append(layer.register_forward_hook(lambda m, args, output: self._capture()))
@@ -199,16 +197,18 @@ class CachedPrefixExecutor(NanoJevExecutor):
         if residual:
             storages["temporary"] = {"storage_id": "p1:other-live-allocator-storage",
                                      "category": "temporary", "bytes": residual}
-        self.ledger.capture(list(storages.values()))
+        self.ledger.capture(list(storages.values()), self.execution.pool.accounting() if self.execution else ())
 
     def metadata(self):
         result = super().metadata()
         result.update(name="nanojev-p1-state-prefix", prefix_sharing=True, sharing_level="state_only",
-                      execution="One prefill per state; independent copied KV branches; original decision heads",
+                      execution="One prefill per state; FlexAttention reads shared prefix and private suffix pages; original heads",
+                      attention_backend="torch.compile FlexAttention (FP32 IEEE)", page_size=128,
                       batching="Complete question microbatches within each state; states/requests processed serially",
-                      cache_policy="Dynamic, physically copied per path; no preallocated pool; cleared within each call",
-                      memory_accounting="Deduplicated physical model, prefix/branch KV and retained leaf storage; "
-                                        "allocator residual at decoder and lifetime boundaries. No pool. "
+                      cache_policy="Reference-counted immutable prefix pages; private suffix pages; no cross-request reuse; "
+                                   "pool capacity retained at its high-water mark",
+                      memory_accounting="Deduplicated model, paged KV capacity, metadata and retained leaf storage; "
+                                        "pool occupancy/useful bytes and allocator residual at decoder/lifetime boundaries. "
                                         "Internal transient peaks may be missed by component snapshots.")
         return result
 
