@@ -26,9 +26,11 @@ def _check_envelope(batch, raw):
         raise ValueError("Batch response request IDs do not match the input batch")
 
 
-def replay(inputs, executor, monitor, ledger, clock=time.perf_counter):
+def replay(inputs, executor, monitor, ledger, clock=time.perf_counter, episode_ids=None):
     """No gold scoring, disk writes, or per-request timing inside the timed region."""
     executor.clear_request_cache()
+    if hasattr(executor, "reset_execution_diagnostics"):
+        executor.reset_execution_diagnostics()
     gc.collect()
     ledger.reset()
     monitor.start()
@@ -36,14 +38,30 @@ def replay(inputs, executor, monitor, ledger, clock=time.perf_counter):
     error = None
     started = clock()
     try:
+        active_episode = None
         for batch in inputs:
+            if episode_ids is not None:
+                if len(batch) != 1:
+                    raise ValueError("Trajectory replay requires batch_size=1")
+                episode = episode_ids[batch[0]["id"]]
+                if active_episode is not None and episode != active_episode:
+                    executor.clear_request_cache()
+                active_episode = episode
             raw = executor.predict_batch(batch)
             # The executor must return detached CPU JSON, so earlier entries are not mutated.
             outputs.append((batch, raw))
+            if episode_ids is None:
+                executor.clear_request_cache()
+        if episode_ids is not None:
             executor.clear_request_cache()
         monitor.synchronize()
     except Exception as exc:
         error = f"{type(exc).__name__}: {exc}"
+        if episode_ids is not None:
+            try:
+                executor.clear_request_cache()
+            except Exception:
+                pass
         # A failed CUDA operation may also fail synchronization; retain the original error.
         try:
             monitor.synchronize()
@@ -73,10 +91,13 @@ def replay(inputs, executor, monitor, ledger, clock=time.perf_counter):
             records.setdefault(request["id"], {"response": None, "decoded": None,
                                                 "error": error or "Missing response"})
     completed = sum(record["error"] is None for record in records.values())
-    return {"elapsed_seconds": elapsed, "attempted_requests": len(records), "completed_requests": completed,
+    result = {"elapsed_seconds": elapsed, "attempted_requests": len(records), "completed_requests": completed,
             "complete": completed == len(records) and error is None, "replay_error": error,
             "request_throughput_rps": completed / elapsed, "memory": memory,
             "memory_accounting": ledger.report(), "records": records}
+    if hasattr(executor, "execution_diagnostics"):
+        result["execution_diagnostics"] = executor.execution_diagnostics()
+    return result
 
 
 def accuracy(rows, records):
@@ -146,15 +167,23 @@ def scorecard(summary):
 
 
 def run(workload, out, executor_spec, executor_config=None, device="cuda:0", batch_size=1,
-        warmup=1, repeats=5, budget_bytes=None, monitor=None):
+        warmup=1, repeats=5, budget_bytes=None, monitor=None, episode_stream=False):
     if batch_size < 1 or warmup < 0 or repeats < 1:
         raise ValueError("batch_size/repeats must be positive and warmup nonnegative")
     rows, manifest = load_workload(workload)
+    episode_ids = None
+    if episode_stream:
+        from .evolving_workloads import validate_episodes
+        validate_episodes(rows)
+        if batch_size != 1:
+            raise ValueError("Trajectory replay requires batch_size=1")
+        episode_ids = {r["id"]: r["metadata"]["episode_id"] for r in rows}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     config = {"executor_spec": executor_spec, "executor_config": executor_config or {}, "device": device,
               "batch_size": batch_size, "warmup_replays": warmup, "repeats": repeats,
               "budget_bytes": budget_bytes, "cross_request_prefix_reuse": False,
+              "episode_stream": episode_stream,
               "measurement_scope": "tokenization through CPU response conversion; whole offline replay"}
     package = Path(__file__).parent
     provenance = {"schema_version": 1, "config": config, "workload_manifest": manifest,
@@ -174,6 +203,9 @@ def run(workload, out, executor_spec, executor_config=None, device="cuda:0", bat
         provenance["executor_factory_source"] = {"path": source, "sha256": digest(source)} if source else None
         executor = factory(config["executor_config"], ledger)
         identity = executor.metadata()
+        if identity.get("cross_request_prefix_reuse") and not episode_stream:
+            raise ValueError("Cross-read cache reuse requires explicit --episode-stream boundaries")
+        config["cross_request_prefix_reuse"] = bool(identity.get("cross_request_prefix_reuse"))
         if not isinstance(identity.get("demo_only"), bool) or not identity.get("name"):
             raise ValueError("Executor metadata requires name and explicit demo_only boolean")
         if identity.get("device") != device:
@@ -187,17 +219,28 @@ def run(workload, out, executor_spec, executor_config=None, device="cuda:0", bat
         # Input copying is setup only. Tokenization stays inside predict_batch.
         inputs = batches([model_input(r) for r in rows], batch_size)
         for _ in range(warmup):
+            if episode_ids is not None:
+                executor.clear_request_cache()
+            active_episode = None
             for batch in inputs:
+                if episode_ids is not None:
+                    episode = episode_ids[batch[0]["id"]]
+                    if active_episode is not None and episode != active_episode:
+                        executor.clear_request_cache()
+                    active_episode = episode
                 raw = executor.predict_batch(batch)
                 _check_envelope(batch, raw)
                 for request in batch:
                     validate_response(request, raw[request["id"]])
                 del raw
+                if episode_ids is None:
+                    executor.clear_request_cache()
+            if episode_ids is not None:
                 executor.clear_request_cache()
             monitor.synchronize()
         results = []
         for index in range(repeats):
-            result = replay(inputs, executor, monitor, ledger)
+            result = replay(inputs, executor, monitor, ledger, episode_ids=episode_ids)
             results.append(result)
             write_json(out / f"replay-{index:03d}.json", result)
             if not result["complete"]:

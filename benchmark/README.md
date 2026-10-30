@@ -4,6 +4,10 @@ Fresh implementation of the measurement protocol in [PROJECT_PLAN.md](../PROJECT
 
 The harness is a runner around an **executor**: an executor takes complete decision requests and returns candidate probabilities. P0 and P1 implement this interface; a future planner can use it too. The runner freezes inputs, replays them, measures the three agreed metrics, and saves enough information to compare runs.
 
+[Evaluated workloads](EVALUATED_WORKLOADS.md) documents the current real and synthetic inputs, concrete state/question/candidate examples, replay settings, results, and remaining evaluation coverage.
+
+[Prompt-order and prefix-sharing experiment](ORDERING_EXPERIMENT.md) evaluates fixed questions over evolving states in key-value, inventory, workflow, sensor, and document domains. Four conditions cross state-first/question-first with independent execution/exact-prefix reuse across reads. It separates prompt-order accuracy effects from cache correctness and performance, with explicit trajectory boundaries.
+
 **GPU entry point: [GPU_QUICKSTART.md](GPU_QUICKSTART.md).** Real NanoJev P0 and state-prefix P1 executors, a pinned model downloader, hashed Linux dependency lock, GPU setup/launch scripts, labeled ARC-Easy/BoolQ loaders, and a token-calibrated shape generator are included. Model weights and datasets download on demand. Local tests exercise the pinned tokenizer and source with a tiny CPU model; full-checkpoint CUDA validation must run on the GPU host. P1 defaults to FP32; BF16 has a known development-set decision mismatch. Packed-tree execution and the planner remain future work.
 
 The dependency-free CPU demo below remains available with Python 3.9+. It always picks the first candidate and tests the harness without measuring AI performance.
@@ -116,7 +120,7 @@ This creates 27 shapes × 3 samples. **These lengths are whitespace words, not m
 | GPU memory cost | Largest `max_memory_allocated()` peak across measured replays, in GiB; retain simultaneous component and pool-occupancy breakdowns when the executor supplies them. CPU runs report null/N/A. |
 | Request accuracy | Fraction of unique labeled requests whose **every** answer is correct. Use the first measured replay; repeated timing samples do not multiply the denominator. Failures are incorrect. |
 
-The measured interval includes executor tokenization, planning, packing, transfer, inference, CPU response conversion, and request-cache cleanup. GPU synchronization brackets execution. Model/dataset loading, full-workload warm-up replays, scoring, JSON validation, and artifact writes are outside timing. Executors must do all request work within `predict_batch`, with no saved predictions or pretokenized-work bypass. The runner clears request-specific caches between batches while retaining model buffers and allocated pools. Do not call `empty_cache()` in the timed loop.
+The measured interval includes executor tokenization, planning, packing, transfer, inference, CPU response conversion, and request-cache cleanup. GPU synchronization brackets execution. Model/dataset loading, full-workload warm-up replays, scoring, JSON validation, and artifact writes are outside timing. Executors must do all request work within `predict_batch`, with no saved predictions or pretokenized-work bypass. Ordinary runs clear request-specific caches between batches while retaining model buffers and allocated pools. The explicit `--episode-stream` mode used by the evolving-state experiment instead clears at trajectory/replay boundaries, preserving eligible KV between consecutive reads. Do not call `empty_cache()` in the timed loop.
 
 Raw replay durations and completed/attempted counts are diagnostic inputs to throughput, not additional scorecard metrics. A bootstrap interval is provided for median throughput; a few local repetitions cannot establish reliable performance differences. Accuracy is also grouped by family and number of questions.
 

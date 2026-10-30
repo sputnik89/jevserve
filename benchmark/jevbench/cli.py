@@ -152,6 +152,44 @@ def parser():
     synth.add_argument("--samples", type=int, default=3)
     synth.add_argument("--seed", type=int, default=0)
     synth.add_argument("--out", required=True)
+    evolving = sub.add_parser("evolving", help="Freeze labeled evolving states across five domains")
+    evolving.add_argument("--domains", default="key-value,inventory,workflow,sensors,documents")
+    evolving.add_argument("--representations", default="snapshot")
+    evolving.add_argument("--edit-regions", default="front,middle,end")
+    evolving.add_argument("--records", type=int, default=32, help="Initial entities per state; not token count")
+    evolving.add_argument("--steps", type=int, default=12, help="Reads per trajectory, including initial read")
+    evolving.add_argument("--episodes", type=int, default=2, help="Episodes per domain/representation/region")
+    evolving.add_argument("--seed", type=int, default=0)
+    evolving.add_argument("--partition", choices=["profile", "dev", "eval"], default="dev")
+    evolving.add_argument("--detailed-instructions", action="store_true")
+    evolving.add_argument("--reads-per-write", type=int, default=2, help="Reads between write bursts")
+    evolving.add_argument("--writes-per-update", type=int, default=1, help="Writes in each burst")
+    evolving.add_argument("--query-count", type=int, default=1)
+    evolving.add_argument("--query-switch-every", type=int, default=0, help="0 keeps one fixed query; otherwise cycle queries")
+    evolving.add_argument("--out", required=True)
+    order_audit = sub.add_parser("ordering-audit", help="Validate both prompt orders with the pinned tokenizer")
+    order_audit.add_argument("--workload", required=True)
+    order_audit.add_argument("--checkpoint", default="models/nanojev")
+    order_audit.add_argument("--max-length", type=int)
+    order_audit.add_argument("--out", required=True)
+    experiment = sub.add_parser("ordering-experiment", help="Four conditions: both orders with independent/prefix execution")
+    experiment.add_argument("--workload", required=True)
+    experiment.add_argument("--out", required=True)
+    experiment.add_argument("--executor-config", help="Base NanoJev config; omit prompt_order")
+    experiment.add_argument("--device", default="cuda:0")
+    experiment.add_argument("--batch-size", type=int, default=1)
+    experiment.add_argument("--warmup", type=int, default=1)
+    experiment.add_argument("--repeats", type=int, default=5)
+    experiment.add_argument("--seed", type=int, default=0, help="Seed for order of strategy runs")
+    experiment.add_argument("--by-family", action="store_true", help="Separate paired runs per domain/representation/region")
+    experiment.add_argument("--demo", action="store_true", help="CPU plumbing fixture; not model performance or accuracy evidence")
+    experiment.add_argument("--cache-tokens", type=int, default=4096, help="Same retained-context budget for both cached orders")
+    experiment.add_argument("--atol", type=float, default=1e-5, help="Same-order cache equivalence tolerance")
+    comparison = sub.add_parser("compare-experiment", help="Recheck a four-condition trajectory experiment")
+    comparison.add_argument("--workload", required=True)
+    comparison.add_argument("--group", required=True)
+    comparison.add_argument("--atol", type=float, default=1e-5)
+    comparison.add_argument("--out", required=True)
     for name in ("run", "sweep"):
         r = sub.add_parser(name)
         r.add_argument("--workload", required=True)
@@ -164,6 +202,7 @@ def parser():
         if name == "run":
             r.add_argument("--batch-size", type=int, default=1)
             r.add_argument("--budget-gib", type=gib)
+            r.add_argument("--episode-stream", action="store_true", help="Preserve eligible KV only within validated trajectories")
         else:
             r.add_argument("--batch-sizes", type=integers, default=[1, 2, 4, 8])
             r.add_argument("--budgets-gib", help="Comma-separated allocator budgets; CUDA only")
@@ -215,10 +254,36 @@ def main(argv=None):
                                          "state_words": args.state_words, "questions": args.questions,
                                          "candidates": args.candidates, "token_calibrated": False})
             print(f"Frozen {manifest['request_count']} unlabeled requests; lengths are WORDS, not model tokens")
+        elif args.command == "evolving":
+            from .evolving_workloads import prepare_evolving
+            manifest = prepare_evolving(args.out, domains=args.domains.split(","),
+                                        representations=args.representations.split(","), regions=args.edit_regions.split(","),
+                                        records=args.records, steps=args.steps, episodes=args.episodes, seed=args.seed,
+                                        partition=args.partition, detailed=args.detailed_instructions,
+                                        reads_per_write=args.reads_per_write, writes_per_update=args.writes_per_update,
+                                        query_count=args.query_count, query_switch_every=args.query_switch_every)
+            print(f"Frozen {manifest['request_count']} labeled reads in chronological read/write trajectories")
+        elif args.command == "ordering-audit":
+            from .ordering_experiment import audit_ordering
+            result = audit_ordering(args.workload, args.checkpoint, args.out, args.max_length)
+            print(f"Validated both prompt orders for {len(result['requests'])} requests")
+        elif args.command == "ordering-experiment":
+            from .ordering_experiment import run_experiment
+            result = run_experiment(args.workload, args.out,
+                                    read_json(args.executor_config) if args.executor_config else None,
+                                    args.device, args.batch_size, args.warmup, args.repeats, args.seed, args.by_family, args.demo,
+                                    args.cache_tokens, args.atol)
+            print(Path(args.out, "scorecard.md").read_text())
+            return 0 if result["complete"] and result["cache_acceptance_passed"] else 2
+        elif args.command == "compare-experiment":
+            from .ordering_experiment import compare_matrix
+            report = compare_matrix(args.workload, args.group, args.out, args.atol)
+            print(report["accuracy_by_group"]["all"])
+            return 0 if report["cache_acceptance_passed"] else 2
         elif args.command == "run":
             summary = run(args.workload, args.out, args.executor,
                           read_json(args.executor_config) if args.executor_config else {}, args.device,
-                          args.batch_size, args.warmup, args.repeats, args.budget_gib)
+                          args.batch_size, args.warmup, args.repeats, args.budget_gib, episode_stream=args.episode_stream)
             print(Path(args.out, "scorecard.md").read_text())
             if not summary["validation"]["complete"] or summary["validation"]["budget_satisfied"] is False:
                 return 2

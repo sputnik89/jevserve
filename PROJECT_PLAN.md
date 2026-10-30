@@ -67,7 +67,7 @@ If H1 is unsupported, retain the characterization result and use a fixed strateg
 ### Deferred extensions
 
 - Online arrival scheduling, asynchronous concurrent serving, and dynamic cross-request batching beyond the bounded offline experiment.
-- Persistent prefix caches across independent requests or agent steps.
+- Persistent prefix caches across independent requests or agent steps, except the separately scoped fixed-question/evolving-state experiment described below.
 - A second compatible model or backbone.
 - New custom GPU kernels.
 - Multiple GPUs or model offloading.
@@ -101,6 +101,8 @@ Write new run artifacts to clearly identified directories and record their prove
 **Implementation setup:** The fresh [benchmark harness](benchmark/README.md) supplies request validation, frozen workloads, the three-metric replay runner, memory-accounting hooks, and isolated batching sweeps. The [GPU quick start](benchmark/GPU_QUICKSTART.md) provides pinned NanoJev P0 and state-prefix P1 executors, a verified-release downloader, reproducible Linux environment, labeled dataset loaders, and token-calibrated synthetic generation. A P0 development pilot and the full-checkpoint CUDA tests have run on the course RTX 3090. P1 implements state-only sharing with reference-counted physical KV pages and compiled FlexAttention, and defaults to FP32. Its 46-test GPU suite and matched FP32 development/long-prefix pilots passed; the long pilot reduced allocated memory from 17.94 GiB for copied P1 to 4.08 GiB for paged P1. A historical copied-P1 BF16 development decision mismatch is retained as a failed acceptance case. Compare strategies only at matching precision after workload-specific equivalence checks. The CPU demo and tiny-model tests are integration checks; packed-tree execution and the planner remain to be implemented.
 
 ## 5. Stage 1: Execution strategies
+
+**Additional controlled experiment:** [Prompt order and prefix sharing on evolving states](benchmark/ORDERING_EXPERIMENT.md) crosses state–question–candidate/question–state–candidate with independent execution/exact-prefix reuse across consecutive reads. Questions remain fixed while deterministic writes evolve states across five domains; optional query switching tests recurrence. Both cached conditions use the same bounded, single-entry policy and invalidate from the first token mismatch. Accuracy is scored against each read's current state, including first/later reads after answer changes and obsolete-answer errors. Different prompt orders may produce different answers; caching must preserve the same-order independent result. Two FP32 GPU pilots passed these cache gates; broader accuracy and performance studies remain outstanding.
 
 ### P0: Independent-path batching
 
