@@ -1,16 +1,27 @@
 # Execution-planning benchmark harness
 
-Fresh implementation of the measurement protocol in [PROJECT_PLAN.md](../PROJECT_PLAN.md), independent of the obsolete root package, tests, datasets, environments, and model downloads.
+**Prefix sharing is exclusively across different completed requests.** No state,
+question, candidate, or path may consume KV newly computed by another path of
+its own request. The corrected executors use cache semantics version **3**.
 
-The harness is a runner around an **executor**: an executor takes complete decision requests and returns candidate probabilities. P0 and P1 implement this interface; a future planner can use it too. The runner freezes inputs, replays them, measures the three agreed metrics, and saves enough information to compare runs.
+The harness freezes inputs, replays an executor, and reports request throughput,
+peak allocated GPU memory, and request accuracy. The current comparison uses
+independent P0, state-only cross-request caching, and boundary-blind cross-request
+caching. Throughput and accuracy are the primary outcomes of this prefix study;
+memory remains recorded for feasibility and accounting.
 
-[Evaluated workloads](EVALUATED_WORKLOADS.md) documents the current real and synthetic inputs, concrete state/question/candidate examples, replay settings, results, and remaining evaluation coverage.
+Earlier copied/paged P1 shared within requests. Earlier cached ordering conditions
+mixed cross-request and within-request sharing. **Those historical performance
+results are ineligible for this study and have been deleted.** The corrected
+FP32 GPU matrix is complete: 82 configurations attempted, 76 accepted, and six
+infeasible at a 2 GiB allocator limit; 36 unsupported configurations are recorded.
+See [EVALUATED_WORKLOADS.md](EVALUATED_WORKLOADS.md) for throughput, accuracy,
+memory, acceptance evidence, and cleanup records.
 
-[Prompt-order and prefix-sharing experiment](ORDERING_EXPERIMENT.md) evaluates fixed questions over evolving states in key-value, inventory, workflow, sensor, and document domains. Four conditions cross state-first/question-first with independent execution/exact-prefix reuse across reads. It separates prompt-order accuracy effects from cache correctness and performance, with explicit trajectory boundaries.
-
-**GPU entry point: [GPU_QUICKSTART.md](GPU_QUICKSTART.md).** Real NanoJev P0 and state-prefix P1 executors, a pinned model downloader, hashed Linux dependency lock, GPU setup/launch scripts, labeled ARC-Easy/BoolQ loaders, and a token-calibrated shape generator are included. Model weights and datasets download on demand. Local tests exercise the pinned tokenizer and source with a tiny CPU model; full-checkpoint CUDA validation must run on the GPU host. P1 defaults to FP32; BF16 has a known development-set decision mismatch. Packed-tree execution and the planner remain future work.
-
-The dependency-free CPU demo below remains available with Python 3.9+. It always picks the first candidate and tests the harness without measuring AI performance.
+[GPU setup](GPU_QUICKSTART.md) pins the model/runtime. The
+[ordering experiment](ORDERING_EXPERIMENT.md) runs chronological evolving-state
+requests with explicit cache resets. The model/source/tokenizer are hash-verified;
+no decision-model training or saved-output reuse is performed.
 
 ## 1. Run the local demo
 
@@ -134,6 +145,8 @@ When the optional NVIDIA Python NVML binding (`nvidia-ml-py`, imported as `pynvm
 
 Allocated memory, reserved memory, and sampled process memory overlap: **never add them**. For the fixed-budget experiment, `budget_satisfied` applies only to the declared allocator boundary. Substantial custom non-PyTorch allocation needs its own instrumentation before claiming a complete footprint.
 
+Detailed component accounting is opt-in with executor configuration `"memory_components": true`. Headline throughput/accuracy runs use `false` (the default) for every strategy; allocator peaks and optional NVML sampling remain enabled. Run detailed accounting separately because per-layer storage enumeration can dominate execution time. With accounting disabled, component breakdowns are `not_instrumented`, not zero.
+
 Executors receive a `MemoryLedger`. At allocation/release and occupancy transitions, report a snapshot of **all simultaneously live owned physical storage**:
 
 ```python
@@ -157,53 +170,129 @@ Derive IDs and sizes from real backing allocations; aliases/views use the same I
 
 The ledger's reported-storage peak is **not necessarily the PyTorch allocator peak**: unreported library workspace can be missing. Its output labels this boundary. No independent component maxima are summed. Without hooks, the breakdown is `not_instrumented`, not zero. Before interpreting a real memory comparison, verify that the executor hooks cover the allocations in question.
 
-## 6. Add alternative executors
+## 6. Cross-request executors
 
-The supplied P0 executor is `jevbench.nanojev:p0`, configured by `configs/nanojev-p0.json`. It verifies source, tokenizer, configuration, and weight hashes before loading the upstream model. Its question microbatch limit preserves whole candidate sets, including the original attention-based choice head. The P1 factory is `jevbench.cached_prefix:p1`, configured by `configs/nanojev-p1.json`. It prefills each state once, stores state KV once in reference-counted pages read directly by compiled FlexAttention for every candidate, and applies the original decision-head modules. Its complete-question microbatch limit applies within each state; states and requests execute serially. The default is FP32: compare against `configs/nanojev-p0-fp32.json`. Explicit BF16 remains available for investigation, but a near-tied development answer changed, so BF16 has not passed the acceptance gate. See the [P1 instructions](GPU_QUICKSTART.md#cached-prefix-p1) for validation and invocation. Future P2/planner executors use the same interface below.
-
-Provide an importable factory `module:factory(config, ledger)` returning an object with:
-
-- `metadata()`: name, `demo_only: false`, exact `device` string (e.g. `cuda:0`), `source_revision`, `checkpoint_sha256`, `tokenizer_sha256`, and `precision`. Record parameter dtype and computation dtype explicitly within precision metadata. Use a deterministic bundle manifest if there are multiple checkpoint/tokenizer files.
-- `predict_batch(requests)`: actual tokenization through complete detached CPU probabilities for every request; preserve candidate identities and original decision heads. Do not mutate input requests or previously returned outputs. Do not retain output tensors after return.
-- `clear_request_cache()`: remove all request-specific content without freeing required pools or persistent execution buffers.
-
-Load and validate the model in the factory, using the CUDA device selected by the runner. Set evaluation/inference mode and deterministic decision decoding. Reject overlength or unsupported inputs explicitly; do not silently truncate, drop candidates, or move work to CPU to evade a GPU budget. Include any internal microbatching and planner logic inside `predict_batch`.
-
-`--executor-config` takes a JSON file for model paths, dtype, seed, microbatch size, and other implementation-specific settings. The harness records it verbatim; keep secrets out of it. The harness checks required provenance fields but does not independently verify a factory's claims. Record the actual source revision and hash actual files when implementing the adapter. The runner also hashes its own source files and the factory's defining source file, and records installed package versions, workload hashes, configuration, and device information.
-
-`scripts/setup_gpu.sh` establishes the pinned GPU environment and verifies the downloaded release. Core harness tests require none of those packages; model-integration tests require the pinned libraries and tokenizer. Use the same single-process, single-GPU execution boundary for all strategies. Construct a fresh worker per configuration using `sweep`, or a separate CLI `run` invocation; repeated in-process `run()` calls are for local tests, not GPU comparisons.
-
-## 7. Acceptance tests and research readiness
-
-`verify` compares saved distributions at a declared absolute tolerance **and** requires identical decoded answers for every candidate replay, relative to the first reference replay. It checks matching workload, checkpoint, tokenizer, and precision, plus complete runs and stable decisions across repetitions. Choose tolerances on development data separately for each precision before evaluating held-out requests.
-
-This comparison is an acceptance test, not request accuracy. It cannot detect a bug shared by both executors. P1 includes model-specific tests for token paths, positions, padding masks, branch isolation, candidate mapping, decision heads, and cleanup on failure. Run them with the pinned libraries and the opt-in CUDA suite, then verify distributions on the chosen workload. The harness never automatically marks a run `winner_eligible`; retain the separate verification file with the experimental results and review these acceptance gates before making winner claims.
-
-The following remain before the full Stage 1 characterization:
-
-1. Reproduce the supplied GPU setup and opt-in CUDA tests on each measurement host; inspect actual counters and NVML sampling. The course RTX 3090 passed all 46 tests with the paged P1 backend, including compiled attention and the full checkpoint. Retain the log for the exact executor version.
-2. Freeze profiling/development/evaluation workloads with `tasks`, and synthetic shapes with `token-grid`; the loaders are implemented, but the final experimental sample sizes remain a research choice.
-3. Compare P0 and P1 at matching precision and pass complete-distribution and decoded-answer checks on each workload. The current P1 is state-only sharing through physical KV pages; characterize its overhead and capacity before selecting winners.
-
-The planner follows observations from that comparison. The local demo is solely a reproducible check that the measurement pipeline works.
-
-## Files
-
-| Path | Purpose |
+| Factory | Eligible prefix from earlier completed requests |
 |---|---|
-| `jevbench/contract.py` | Request validation, probability decoding, label-free model inputs |
-| `jevbench/workloads.py` | New imports, content hashes, synthetic fixtures |
-| `jevbench/executors.py` | Executor interface and explicit CPU demo |
-| `jevbench/cached_prefix.py` | P1 state-prefill, paged suffix execution, original decision heads |
-| `jevbench/paged_attention.py` | Reference-counted KV pool, physical-page causal mask, compiled FlexAttention |
-| `tests/test_paged_attention.py` | Page ownership, boundary masks, branch isolation, CPU/CUDA attention checks |
-| `tests/test_cached_prefix.py` | Tiny-model semantic tests and full-checkpoint CUDA acceptance |
-| `jevbench/runner.py` | Warm-up, timed replay, scoring, three-metric artifacts |
-| `jevbench/memory.py` | CUDA counters and physical-storage/pool accounting |
-| `jevbench/process_memory.py` | Optional per-process NVML sampling |
-| `jevbench/cli.py` | Preparation, replay, isolated sweeps, equivalence checks |
-| `tests/test_harness.py` | Measurement, failure, accounting, and CLI integration tests |
+| `jevbench.nanojev:p0` | None; independent full paths |
+| `jevbench.cached_prefix:p1` | Exact leading tokens, capped at the state boundary |
+| `jevbench.cached_prefix:blind` | Exact leading tokens of full paths, including question/candidate tokens; no boundary awareness |
 
-Artifacts and the local environment are ignored by Git. No old results or downloaded models are consumed.
+Both cached strategies use the same SDPA execution and cache policy. Each call
+accepts exactly one whole request (multiple states/questions remain supported).
+Paths execute independently; `batch_questions` groups original decision heads,
+not shared backbone prefills. Use matching FP32 configs initially. P0's original
+configuration defaults to BF16 and must not be used as the FP32 comparator.
 
-The decision-head adaptation in `jevbench/cached_prefix.py` derives from the pinned OpenJev source. Its MIT notice is preserved in [NANOJEV_LICENSE.txt](jevbench/NANOJEV_LICENSE.txt).
+At request entry the preceding completed request's cache is frozen. Each path
+looks up its longest eligible exact token prefix and clones historical KV into
+private working storage. Every unmatched token is computed separately per path.
+The final token is always recomputed to obtain its hidden representation; all
+candidates reach the original head together. New entries become visible only
+after the entire response validates. Failure clears all cache state.
+
+`cache_tokens` defaults to 4096 and caps the **sum of retained physical token
+slots across path entries**, including duplicate prefixes. Entries from the
+previous request are replaced at commit; admission follows input path order.
+This is a deliberately simple bounded policy, not an LRU or a shared trie.
+Historical KV clones, private execution, admission, lookup, and response
+conversion are timed. Pending and historical caches can coexist transiently;
+the retention limit is not a peak-memory cap. This correctness-first SDPA
+implementation has no current-request shared-page pool.
+
+Use `--episode-stream --batch-size 1` with a frozen chronological workload from
+`evolving`. The runner clears caches at trajectory/replay boundaries and after
+warm-up. Ordinary independent runs still clear per batch. Do not relabel paths
+or questions as separate requests to manufacture reuse.
+
+```sh
+python -m jevbench evolving --domains key-value --records 8 --steps 6 \
+  --episodes 2 --edit-regions front --out artifacts/cross-request-input
+
+# Run each command in a fresh process, using new output directories.
+python -m jevbench run --workload artifacts/cross-request-input \
+  --executor jevbench.nanojev:p0 --executor-config configs/nanojev-p0-fp32.json \
+  --device cuda:0 --episode-stream --batch-size 1 --warmup 1 --repeats 5 \
+  --out artifacts/cross-p0
+python -m jevbench run --workload artifacts/cross-request-input \
+  --executor jevbench.cached_prefix:p1 --executor-config configs/nanojev-p1.json \
+  --device cuda:0 --episode-stream --batch-size 1 --warmup 1 --repeats 5 \
+  --out artifacts/cross-state
+python -m jevbench run --workload artifacts/cross-request-input \
+  --executor jevbench.cached_prefix:blind --executor-config configs/nanojev-p1.json \
+  --device cuda:0 --episode-stream --batch-size 1 --warmup 1 --repeats 5 \
+  --out artifacts/cross-blind
+python -m jevbench verify --reference artifacts/cross-p0 \
+  --candidate artifacts/cross-state --atol 0.00001 --out artifacts/cross-state-equivalence.json
+python -m jevbench verify --reference artifacts/cross-p0 \
+  --candidate artifacts/cross-blind --atol 0.00001 --out artifacts/cross-blind-equivalence.json
+```
+
+State-only requires state-first prompts: state tokens after a preceding changed
+question cannot be treated as an independent causal prefix. Blind supports both
+orders. Keep order fixed when comparing state-only against blind.
+
+## 7. Acceptance and validation
+
+A complete real cached run must declare `sharing_scope: cross_request_only`,
+`within_request_prefix_reuse: false`, and `cache_semantics_version: 3`. Per-path
+traces record source request ID/sequence, eligible/reused/computed tokens, and
+retained capacity. The runner checks origins and cold trajectory boundaries for
+every measured replay, outside timing. `verify` also requires these gates plus
+probability tolerance, identical answers, stable repeats, and matching model,
+tokenizer, precision and workload. Older cached runs are rejected, not relabeled.
+
+Forward-level tests check full computation on cold requests, independent
+unmatched suffixes, immutable historical storage, publication after complete
+success, total retention budgets, candidate-token matches, and failure cleanup.
+Numerical tests compare original heads for mixed Boolean/choice and ragged paths.
+
+```sh
+python3 -m unittest discover -s tests -v
+.venv-model-test/bin/python -m unittest discover -s tests -v
+JEVBENCH_CUDA_TEST=1 .venv-gpu/bin/python -m unittest discover -s tests -v
+```
+
+The tiny CPU model is a semantic check, not checkpoint accuracy or GPU evidence.
+Run the opt-in CUDA suite and fresh stream comparisons before accepting GPU
+results. `paged_attention.py` remains a historical primitive with reference tests;
+no current prefix executor uses it. Packed-tree execution and a planner are not
+part of this cross-request-only fix.
+
+## 8. Complete implemented experiment matrix
+
+`scripts/run_cross_request_study.py` freezes and runs the current study in fresh
+workers: smoke examples, 64 ARC-Easy plus 64 BoolQ requests in each of development
+and evaluation, all 81 token-grid requests, six unchanged long synthetic reads,
+short/long evolving-state pilots, all five domains with snapshot/history and
+front/middle/end edits, recurring queries, and candidate-text edits. Whole token-grid
+requests are grouped by their original identical state/sample; paths are never
+redefined as requests. Three 27-request streams, one per prefix length, keep
+workers within the cluster allocation limit. Each score describes its fixed
+length-specific mixture, not an individual shape cell.
+
+Each workload compares independent, state-only and blind execution at state-first
+order. Generated labeled streams additionally compare independent and blind
+question-first execution. A common short stream runs allocator-budget tests at
+2, 3, 8, 12, 16 and 20 GiB; the independent baseline also tests request batches
+1, 2, 4 and 8. Cached batches above one are explicitly unsupported, with no
+performance value fabricated for them. The 2 GiB boundary may fail before model
+construction completes; failed configurations remain in the report.
+
+The protocol uses FP32, `batch_questions=1`, `memory_components=false`, one warm-up, five measured replays,
+4096 total retained token slots, seed 0, and absolute equivalence tolerance
+`1e-5`. These are declared fixed settings, not development-selected winners.
+The driver writes `plan.json`, incremental `metrics.json`, `scorecard.md`, worker
+logs/configs, raw replays and equivalence reports. It reuses completed receipts
+when resumed; never overwrite an interrupted worker directory without retaining
+that failed attempt separately. Every source/checkpoint/workload identity remains
+in the individual run artifacts. This matrix does not implement the future planner
+or establish a per-shape winner map from aggregate length-stream throughput.
+When `JEVBENCH_ALLOCATION_DEADLINE` is set, it exits with checkpoint code 75 before
+starting a worker whose conservative time reserve exceeds the remaining allocation.
+
+Independent workload queues may run on separate allocated GPUs. Every individual
+run uses one GPU; all strategies for a workload are pinned to the same queue/card.
+CPU affinities, device IDs and allocation IDs are recorded. Rates are never summed
+across concurrent workers. Per-layer component profiling is excluded consistently;
+allocator peak memory remains measured.

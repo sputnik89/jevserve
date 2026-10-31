@@ -294,21 +294,26 @@ class OrderedModelTests(unittest.TestCase):
                         for qid, probs in qs.items():
                             for cid, p in probs.items():
                                 self.assertLessEqual(abs(result[rid][sid][qid][cid] - p), 1e-5)
-                    self.assertLessEqual(len(engine.cached_tokens), capacity)
-                    self.assertEqual(engine.pool.allocator.occupied, 0)
+                    self.assertLessEqual(sum(len(e["tokens"]) for e in engine.entries), capacity)
+                    self.assertIsNone(engine.active_cache)
                 self.assertEqual(engine.trace[0]["reused_tokens"], 0)
-                self.assertEqual(engine.trace[1]["reused_tokens"], min(capacity, engine.trace[1]["context_tokens"]))
+                self.assertGreater(engine.trace[1]["reused_tokens"], 0)
+                for read in engine.trace:
+                    for path in read["paths"]:
+                        if path["reused_tokens"]:
+                            self.assertLess(path["source_request_sequence"], read["request_sequence"])
+                            self.assertNotEqual(path["source_request_id"], read["request_id"])
                 if capacity == 4096:
                     reuse_at_write[order] = engine.trace[2]["reused_tokens"]
                 engine.clear()
                 engine.predict([rows[0]])
                 self.assertEqual(engine.trace[-1]["reused_tokens"], 0)
-                with patch("jevbench.ordered_prefix.decision_logits", side_effect=RuntimeError("injected")):
+                with patch("jevbench.cached_prefix.decision_logits", side_effect=RuntimeError("injected")):
                     with self.assertRaisesRegex(RuntimeError, "injected"):
                         engine.predict([rows[1]])
-                self.assertEqual(engine.cached_tokens, [])
-                self.assertIsNone(engine.prefix_cache)
-                self.assertEqual(engine.pool.allocator.occupied, 0)
+                self.assertEqual(engine.entries, [])
+                self.assertIsNone(engine.active_cache)
+                self.assertEqual(engine.pending, [])
         self.assertGreater(reuse_at_write["question-first"], reuse_at_write["state-first"])
 
 
@@ -332,9 +337,9 @@ class OrderedCudaTests(unittest.TestCase):
                 self.assertEqual(validate_response(row, actual[rid]), validate_response(row, expected[rid]))
                 for cid, p in actual[rid]["s0"]["q0"].items():
                     self.assertLessEqual(abs(p - expected[rid]["s0"]["q0"][cid]), 1e-5)
-            self.assertGreater(executor.execution_diagnostics()["context_tokens_reused"], 0)
+            self.assertGreater(executor.execution_diagnostics()["path_tokens_reused"], 0)
             executor.clear_request_cache()
-            self.assertIsNone(executor.execution.prefix_cache)
+            self.assertIsNone(executor.execution.active_cache)
 
     def test_full_checkpoint_original_order_matches_p0_and_both_orders_repeat_without_cache(self):
         from jevbench.memory import MemoryLedger

@@ -15,6 +15,7 @@ from .contract import canonical, digest, model_input, validate_response, write_j
 from .executors import load_factory
 from .memory import CpuMonitor, CudaMonitor, GIB, MemoryLedger
 from .workloads import load_workload
+from .sharing import validate_sharing_identity, validate_sharing_trace
 
 
 def batches(items, size):
@@ -203,6 +204,7 @@ def run(workload, out, executor_spec, executor_config=None, device="cuda:0", bat
         provenance["executor_factory_source"] = {"path": source, "sha256": digest(source)} if source else None
         executor = factory(config["executor_config"], ledger)
         identity = executor.metadata()
+        validate_sharing_identity(identity)
         if identity.get("cross_request_prefix_reuse") and not episode_stream:
             raise ValueError("Cross-read cache reuse requires explicit --episode-stream boundaries")
         config["cross_request_prefix_reuse"] = bool(identity.get("cross_request_prefix_reuse"))
@@ -241,11 +243,19 @@ def run(workload, out, executor_spec, executor_config=None, device="cuda:0", bat
         results = []
         for index in range(repeats):
             result = replay(inputs, executor, monitor, ledger, episode_ids=episode_ids)
-            results.append(result)
             write_json(out / f"replay-{index:03d}.json", result)
+            if result["complete"]:
+                validate_sharing_trace(rows, result, identity)
+            results.append(result)
             if not result["complete"]:
                 break  # Do not continue on a potentially damaged CUDA context.
         summary = summarize(rows, results)
+        summary["validation"]["cross_request_sharing_checked"] = (
+            not identity["demo_only"] and bool(identity.get("prefix_sharing"))
+            and all(r["complete"] for r in results))
+        if summary["validation"]["cross_request_sharing_checked"]:
+            summary["validation"]["sharing_replay_sha256"] = {
+                f"replay-{i:03d}.json": digest(out / f"replay-{i:03d}.json") for i in range(len(results))}
         summary.update(executor=identity, config=config, workload_sha256=manifest["requests_sha256"])
         write_json(out / "summary.json", summary)
         (out / "scorecard.md").write_text(scorecard(summary))

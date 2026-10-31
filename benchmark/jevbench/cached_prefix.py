@@ -1,4 +1,4 @@
-"""P1: one state prefill, shared paged KV, and NanoJev's original heads."""
+"""Cross-request-only prefix caching and NanoJev original decision heads."""
 
 from .nanojev import NanoJevExecutor, pack_requests, unpack_response
 
@@ -42,149 +42,170 @@ def decision_logits(model, examples, leaves):
 
 
 class StatePrefixExecution:
-    """Inference core shared by the CUDA executor and tiny-model acceptance tests."""
+    """Cross-request cache with private path execution and atomic publication.
 
-    def __init__(self, predictor, upstream, batch_questions, capture=lambda: None):
+    Only the preceding completed request is retained. cache_tokens bounds the
+    SUM of physically retained token slots across entries (duplicates included).
+    Admission follows input path order. No entry from the active request is
+    visible to lookup, including entries computed by earlier questions/states.
+    """
+
+    def __init__(self, predictor, upstream, batch_questions, capture=lambda: None,
+                 cache_tokens=4096, order="state-first", sharing="state-only"):
         if type(batch_questions) is not int or batch_questions < 0:
             raise ValueError("batch_questions must be a nonnegative integer")
-        config = predictor.model.backbone.config
-        if config.model_type != "qwen3" or any(t != "full_attention" for t in config.layer_types):
-            raise ValueError("P1 requires the pinned full-attention Qwen3 backbone")
+        if type(cache_tokens) is not int or cache_tokens < 1:
+            raise ValueError("cache_tokens must be a positive integer")
+        if sharing not in ("state-only", "blind") or order not in ("state-first", "question-first"):
+            raise ValueError("Invalid prefix sharing policy or prompt order")
+        if sharing == "state-only" and order != "state-first":
+            raise ValueError("State-only sharing requires a leading state segment")
         self.predictor, self.upstream = predictor, upstream
         self.batch_questions, self.capture = batch_questions, capture
-        self.prefix_cache = self.leaves = None
-        from .paged_attention import PagedKV
-        self.pool = PagedKV(predictor.model.backbone, predictor.device)
+        self.cache_tokens, self.order, self.sharing = cache_tokens, order, sharing
+        self.entries, self.pending, self.features, self.trace = [], [], [], []
+        self.active_cache = self.leaves = None
+        self.completed_requests = 0
 
     def live_tensors(self):
-        yield from self.pool.tensors()
-        for cache in (self.prefix_cache,):
-            if cache is not None:
-                for layer in cache.layers:
-                    for name in ("keys", "values"):
-                        tensor = getattr(layer, name, None)
-                        if tensor is not None and tensor.numel():
-                            yield tensor
+        caches = [e["cache"] for e in self.entries + self.pending]
+        if self.active_cache is not None:
+            caches.append(self.active_cache)
+        for cache in caches:
+            for layer in cache.layers:
+                for name in ("keys", "values"):
+                    tensor = getattr(layer, name, None)
+                    if tensor is not None and tensor.numel():
+                        yield tensor
+        yield from self.features
         if self.leaves is not None:
             yield self.leaves
 
     def clear(self):
-        self.prefix_cache = self.leaves = None
-        self.pool.clear()
+        self.entries, self.pending, self.features = [], [], []
+        self.active_cache = self.leaves = None
+        self.completed_requests = 0
         self.capture()
 
-    def _prefill(self, prefix):
-        import torch
+    def _copy_prefix(self, cache, length):
         from transformers import DynamicCache
-
-        model, device = self.predictor.model.backbone, self.predictor.device
-        self.prefix_cache = DynamicCache(config=model.config)
-        tokens = torch.tensor([prefix], dtype=torch.long, device=device)
-        model(input_ids=tokens, attention_mask=torch.ones_like(tokens, dtype=torch.bool),
-              position_ids=torch.arange(len(prefix), device=device)[None, :],
-              past_key_values=self.prefix_cache, use_cache=True)
-        self.capture()
-        self.pool.store_prefix(self.prefix_cache, len(prefix))
-        self.prefix_cache = None
-        self.capture()
-
-    def _suffix_leaves(self, examples, prefix_length):
-        import torch
-
-        predictor = self.predictor
-        paths = [p[prefix_length:] for ex in examples for p in ex["leaf_tokens"]]
-        width = max(map(len, paths))
-        lengths = torch.tensor([len(p) for p in paths], device=predictor.device)
-        tokens = torch.full((len(paths), width), predictor.tokenizer.pad_token_id,
-                            dtype=torch.long, device=predictor.device)
-        for i, path in enumerate(paths):
-            tokens[i, :len(path)] = torch.tensor(path, device=predictor.device)
-        positions = torch.arange(prefix_length, prefix_length + width, device=predictor.device)[None, :]
-        self.pool.branch([len(p) for p in paths])
-        self.capture()
-        backbone = predictor.model.backbone
-        original_attention = backbone.config._attn_implementation
-        try:
-            backbone.config._attn_implementation = "jevbench_paged"
-            result = backbone(input_ids=tokens, position_ids=positions, past_key_values=None, use_cache=False)
-            self.leaves = result.last_hidden_state[torch.arange(len(paths), device=predictor.device), lengths - 1]
-            del result
-        finally:
-            backbone.config._attn_implementation = original_attention
-            self.pool.release_branches()
-        self.capture()
-        return self.leaves
+        copied = DynamicCache(config=self.predictor.model.backbone.config)
+        if length:
+            for i, layer in enumerate(cache.layers):
+                # Private storage: appending a suffix must never modify history.
+                copied.update(layer.keys[:, :, :length].clone(), layer.values[:, :, :length].clone(), i)
+        return copied
 
     def predict(self, requests):
         import torch
+        from .contract import validate_response
+        from .ordering import prepare_ordered_examples
+        from .sharing import common_prefix
 
-        self.clear()
+        if len(requests) != 1:
+            raise ValueError("Cross-request prefix execution requires batch_size=1")
+        request = requests[0]
         try:
             payload, mapping = pack_requests(requests)
-            predictor, upstream = self.predictor, self.upstream
-            # Validate and tokenize ALL complete paths before any GPU execution.
-            examples = upstream.prepare_examples(payload, predictor.tokenizer, predictor.limit)
-            groups = {state["id"]: [] for state in payload["states"]}
-            for example in examples:
-                groups[example["state_id"]].append(example)
-            prepared = []
-            for state in payload["states"]:
-                prefix = predictor.tokenizer.encode(f"State:\n{state['state']}\n", add_special_tokens=False)
-                group = groups[state["id"]]
-                if not prefix or any(p[:len(prefix)] != prefix or len(p) <= len(prefix)
-                                     for ex in group for p in ex["leaf_tokens"]):
-                    raise ValueError("P1 state prefix does not match the pinned token paths")
-                prepared.append((state, prefix, group))
-            outputs = []
+            predictor = self.predictor
+            examples = prepare_ordered_examples(payload, predictor.tokenizer, predictor.limit,
+                                                self.upstream, self.order)
+            state_lengths = {}
+            if self.sharing == "state-only":
+                for state in payload["states"]:
+                    state_lengths[state["id"]] = len(predictor.tokenizer.encode(
+                        f"State:\n{state['state']}\n", add_special_tokens=False))
+            # Freeze lookup until ALL states/questions/paths and response validation
+            # succeed. pending is deliberately absent from the lookup snapshot.
+            snapshot = tuple(e for e in self.entries if e["request_id"] != request["id"])
+            self.pending, self.features = [], []
+            remaining = self.cache_tokens
+            paths_trace = []
+            outputs = {s["id"]: {"id": s["id"], "answers": {}} for s in payload["states"]}
             predictor.model.eval()
-            with torch.inference_mode():
-                for state, prefix, group in prepared:
-                    answers = {}
-                    batches = list(upstream.complete_question_batches(group, self.batch_questions))
-                    capacity = self.pool.pages_for(len(prefix)) + max(
-                        sum(self.pool.pages_for(len(p) - len(prefix)) for ex in batch for p in ex["leaf_tokens"])
-                        for batch in batches)
-                    dtype = torch.bfloat16 if predictor.precision == "bf16" else torch.float32
-                    self.pool.reserve(capacity, dtype)
+            with torch.inference_mode(), torch.autocast(predictor.device.type, dtype=torch.bfloat16,
+                                                         enabled=predictor.precision == "bf16"):
+                for batch in self.upstream.complete_question_batches(examples, self.batch_questions):
+                    self.features = []
+                    for ex in batch:
+                        for path_index, path in enumerate(ex["leaf_tokens"]):
+                            # Always recompute the final token's hidden state and
+                            # original decision head, even on a complete match.
+                            eligible = min(len(path) - 1, state_lengths[ex["state_id"]]
+                                           if self.sharing == "state-only" else len(path) - 1)
+                            source, reused = None, 0
+                            for entry in snapshot:
+                                n = min(eligible, common_prefix(entry["tokens"], path))
+                                if n > reused:
+                                    source, reused = entry, n
+                            self.active_cache = self._copy_prefix(source["cache"] if source else None, reused)
+                            self.capture()
+                            tokens = torch.tensor([path[reused:]], device=predictor.device)
+                            result = predictor.model.backbone(
+                                input_ids=tokens,
+                                attention_mask=torch.ones((1, len(path)), dtype=torch.bool, device=predictor.device),
+                                position_ids=torch.arange(reused, len(path), device=predictor.device)[None, :],
+                                past_key_values=self.active_cache, use_cache=True)
+                            self.features.append(result.last_hidden_state[0, -1].clone())
+                            del result
+                            keep = min(eligible, remaining)
+                            if keep:
+                                self.pending.append({"request_id": request["id"],
+                                    "request_sequence": self.completed_requests, "tokens": tuple(path[:keep]),
+                                    "cache": self._copy_prefix(self.active_cache, keep)})
+                                remaining -= keep
+                            paths_trace.append({"state_id": mapping[ex["state_id"]][1], "question_id": ex["qid"],
+                                "path_index": path_index, "path_tokens": len(path), "eligible_tokens": eligible,
+                                "reused_tokens": reused, "computed_tokens": len(path) - reused,
+                                "source_request_id": source["request_id"] if source else None,
+                                "source_request_sequence": source["request_sequence"] if source else None})
+                            self.active_cache = None
+                            self.capture()
+                    self.leaves = torch.stack(self.features)
+                    logits, _ = decision_logits(predictor.model, batch, self.leaves)
+                    for ex, values in zip(batch, logits):
+                        scores = values[:len(ex["candidate_ids"])].float()
+                        if not torch.isfinite(scores).all():
+                            raise ValueError("Prefix executor produced nonfinite logits")
+                        probabilities = scores.softmax(-1).cpu().tolist()
+                        outputs[ex["state_id"]]["answers"][ex["qid"]] = self.upstream.answer_from_probabilities(
+                            ex, probabilities)
+                    del scores, values, logits
+                    self.features, self.leaves = [], None
                     self.capture()
-                    with torch.autocast(predictor.device.type, dtype=torch.bfloat16,
-                                        enabled=predictor.precision == "bf16"):
-                        self._prefill(prefix)
-                    for batch in batches:
-                        with torch.autocast(predictor.device.type, dtype=torch.bfloat16,
-                                            enabled=predictor.precision == "bf16"):
-                            logits, _ = decision_logits(predictor.model, batch, self._suffix_leaves(batch, len(prefix)))
-                        self.leaves = None
-                        self.capture()
-                        for example, values in zip(batch, logits):
-                            scores = values[:len(example["candidate_ids"])].float()
-                            if not torch.isfinite(scores).all():
-                                raise ValueError("P1 produced nonfinite logits")
-                            probabilities = scores.softmax(-1).cpu().tolist()
-                            answers[example["qid"]] = upstream.answer_from_probabilities(example, probabilities)
-                        del scores, values, logits
-                    outputs.append({"id": state["id"], "answers": answers})
-                    self.clear()
-            return unpack_response(requests, mapping, {"states": outputs})
-        finally:
-            # Also release partial caches on invalid inputs, OOM, or head failure.
-            self.clear()
+            response = unpack_response(requests, mapping, {"states": list(outputs.values())})
+            validate_response(request, response[request["id"]])
+            # Commit only at request completion; no current-request KV was used.
+            self.entries, self.pending = self.pending, []
+            self.trace.append({"request_id": request["id"], "request_sequence": self.completed_requests,
+                "paths": paths_trace, "reused_tokens": sum(p["reused_tokens"] for p in paths_trace),
+                "computed_tokens": sum(p["computed_tokens"] for p in paths_trace),
+                "retained_tokens": sum(len(e["tokens"]) for e in self.entries)})
+            self.completed_requests += 1
+            self.capture()
+            return response
+        except BaseException:
+            self.clear()  # conservative failure invalidation; publish nothing
+            raise
 
 
 class CachedPrefixExecutor(NanoJevExecutor):
     def __init__(self, config, ledger):
+        config = dict(config)
+        cache_tokens = config.pop("cache_tokens", 4096)
+        sharing = config.pop("sharing_policy", "state-only")
+        order = config.pop("prompt_order", "state-first")
         self.execution = None
-        # BF16 split execution can change a near-tied decision even when all
-        # probabilities meet a tolerance. FP32 is the acceptance default; compare
-        # it against P0 FP32, never against P0's BF16 default.
         super().__init__({"precision": "fp32", **config}, ledger)
-        self.execution = StatePrefixExecution(self.predictor, self.upstream, self.batch_questions, self._capture)
-        # Observe KV growth after every decoder layer as well as page allocation, leaf, and
-        # release boundaries. Internal transient allocations remain in residual.
-        for layer in self.predictor.model.backbone.layers:
-            self.handles.append(layer.register_forward_hook(lambda m, args, output: self._capture()))
+        self.execution = StatePrefixExecution(self.predictor, self.upstream, self.batch_questions, self._capture,
+                                               cache_tokens, order, sharing)
+        if self.memory_components:
+            for layer in self.predictor.model.backbone.layers:
+                self.handles.append(layer.register_forward_hook(lambda m, args, output: self._capture()))
 
     def _capture(self):
+        if not self.memory_components:
+            return
         storages = {s["storage_id"]: s for s in self.persistent}
         if self.execution is not None:
             for tensor in self.execution.live_tensors():
@@ -193,23 +214,37 @@ class CachedPrefixExecutor(NanoJevExecutor):
                 storages[sid] = {"storage_id": sid, "category": "request_state", "bytes": storage.nbytes()}
         residual = self.torch.cuda.memory_allocated(self.device) - sum(s["bytes"] for s in storages.values())
         if residual < 0:
-            raise RuntimeError("P1 physical storage exceeds live allocator bytes")
+            raise RuntimeError("Physical storage exceeds live allocator bytes")
         if residual:
-            storages["temporary"] = {"storage_id": "p1:other-live-allocator-storage",
+            storages["temporary"] = {"storage_id": "prefix:other-live-allocator-storage",
                                      "category": "temporary", "bytes": residual}
-        self.ledger.capture(list(storages.values()), self.execution.pool.accounting() if self.execution else ())
+        self.ledger.capture(list(storages.values()))
+
+    def reset_execution_diagnostics(self):
+        self.execution.trace = []
+
+    def execution_diagnostics(self):
+        trace = self.execution.trace
+        return {"sharing_scope": "cross_request_only", "cache_tokens": self.execution.cache_tokens,
+                "reads": list(trace), "path_tokens_reused": sum(r["reused_tokens"] for r in trace),
+                "path_tokens_computed": sum(r["computed_tokens"] for r in trace),
+                "boundary": "Path token counts include every path; no current-request sharing or output cache"}
 
     def metadata(self):
         result = super().metadata()
-        result.update(name="nanojev-p1-state-prefix", prefix_sharing=True, sharing_level="state_only",
-                      execution="One prefill per state; FlexAttention reads shared prefix and private suffix pages; original heads",
-                      attention_backend="torch.compile FlexAttention (FP32 IEEE)", page_size=128,
-                      batching="Complete question microbatches within each state; states/requests processed serially",
-                      cache_policy="Reference-counted immutable prefix pages; private suffix pages; no cross-request reuse; "
-                                   "pool capacity retained at its high-water mark",
-                      memory_accounting="Deduplicated model, paged KV capacity, metadata and retained leaf storage; "
-                                        "pool occupancy/useful bytes and allocator residual at decoder/lifetime boundaries. "
-                                        "Internal transient peaks may be missed by component snapshots.")
+        result.update(name="nanojev-cross-request-" + self.execution.sharing,
+                      prefix_sharing=True, sharing_level=self.execution.sharing,
+                      sharing_scope="cross_request_only", within_request_prefix_reuse=False,
+                      cross_request_prefix_reuse=True, cache_semantics_version=3,
+                      cache_tokens=self.execution.cache_tokens, prompt_order=self.execution.order,
+                      execution="Private SDPA path forwards from historical KV; original decision heads",
+                      attention_backend="sdpa", batching="One request per call; paths execute independently",
+                      cache_policy="Previous completed request only; input-order admission under a total token-slot budget; "
+                                   "immutable history snapshot; publish after full success; no saved outputs",
+                      memory_accounting=("Allocator peaks and optional NVML sampling; component snapshots not instrumented"
+                                         if not self.memory_components else
+                                         "Physical model, retained/staged/private KV and leaf storage; allocator residual. "
+                                         "No shared current-request pool; internal transient peaks may be missed."))
         return result
 
     def predict_batch(self, requests):
@@ -221,3 +256,7 @@ class CachedPrefixExecutor(NanoJevExecutor):
 
 def p1(config, ledger):
     return CachedPrefixExecutor(config, ledger)
+
+
+def blind(config, ledger):
+    return CachedPrefixExecutor({**config, "sharing_policy": "blind"}, ledger)

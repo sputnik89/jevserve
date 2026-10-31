@@ -32,7 +32,9 @@ class CudaCheckpointTests(unittest.TestCase):
             self.assertEqual(result["completed_requests"], 3)
             self.assertGreater(result["memory"]["peak_allocated_bytes"], 0)
             self.assertGreaterEqual(result["memory"]["peak_reserved_bytes"], result["memory"]["peak_allocated_bytes"])
-            self.assertEqual(result["memory_accounting"]["status"], "executor_reported")
+            self.assertFalse(executor.metadata()["memory_components"])
+            self.assertEqual(executor.handles, [])
+            self.assertEqual(result["memory_accounting"]["status"], "not_instrumented")
         finally:
             monitor.close()
 

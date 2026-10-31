@@ -11,6 +11,7 @@ from .evolving_workloads import read_phases, validate_episodes
 from .nanojev import pack_requests
 from .ordering import ORDERS, prepare_ordered_examples
 from .workloads import freeze, load_workload
+from .sharing import validate_sharing_identity, validate_sharing_trace
 
 CONDITIONS = {"A": ("state-first", "independent"), "B": ("state-first", "prefix"),
               "C": ("question-first", "independent"), "D": ("question-first", "prefix")}
@@ -92,6 +93,7 @@ def compare_matrix(workload, group, out, atol=1e-5):
     records = {}
     for key, summary in summaries.items():
         identity, config = summary["executor"], summary["config"]
+        validate_sharing_identity(identity)
         order, strategy = CONDITIONS[key]
         if (summary["workload_sha256"] != manifest["requests_sha256"] or identity.get("prompt_order") != order
                 or identity.get("execution_strategy") != strategy):
@@ -115,6 +117,8 @@ def compare_matrix(workload, group, out, atol=1e-5):
         if common != reference:
             raise ValueError("Configurations differ beyond order and execution strategy")
         records[key] = read_json(runs[key] / "replay-000.json")["records"]
+        for index in range(summary["replay_count"]):
+            validate_sharing_trace(rows, read_json(runs[key] / f"replay-{index:03d}.json"), identity)
         if set(records[key]) != {r["id"] for r in rows}:
             raise ValueError("Read IDs do not match frozen workload")
     phases = read_phases(rows)
@@ -188,8 +192,9 @@ def run_experiment(workload, out, config=None, device="cuda:0", batch_size=1, wa
     config["cache_tokens"] = cache_tokens
     root = Path(out).resolve()
     root.mkdir(parents=True, exist_ok=False)
-    index = {"experiment": "evolving-order-and-prefix", "version": 2, "demo_only": demo, "seed": seed,
-             "workload_sha256": manifest["requests_sha256"], "cache_entries": 1, "cache_tokens": cache_tokens,
+    index = {"experiment": "evolving-order-and-prefix", "version": 3, "demo_only": demo, "seed": seed,
+             "workload_sha256": manifest["requests_sha256"], "cache_scope": "cross_request_only",
+             "cache_admission": "previous completed request; total retained token slots", "cache_tokens": cache_tokens,
              "conditions": CONDITIONS, "groups": [], "complete": False, "cache_acceptance_passed": False}
     write_json(root / "experiment.json", index)
     if not demo:

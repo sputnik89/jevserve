@@ -29,6 +29,7 @@ def gib(text):
 
 
 def verify(candidate, reference, out, atol):
+    from .sharing import validate_sharing_identity
     if not math.isfinite(atol) or atol < 0:
         raise ValueError("atol must be finite and nonnegative")
     candidate, reference, out = Path(candidate), Path(reference), Path(out)
@@ -42,7 +43,16 @@ def verify(candidate, reference, out, atol):
     for key in ("checkpoint_sha256", "tokenizer_sha256", "precision", "demo_only"):
         if cs["executor"].get(key) != rs["executor"].get(key):
             raise ValueError("Executor identity mismatch: " + key)
-    for summary in (cs, rs):
+    for directory, summary in ((candidate, cs), (reference, rs)):
+        validate_sharing_identity(summary["executor"])
+        if (summary["executor"].get("prefix_sharing") and not summary["executor"]["demo_only"]
+                and summary["validation"].get("cross_request_sharing_checked") is not True):
+            raise ValueError("Prefix run lacks cross-request provenance acceptance")
+        if summary["executor"].get("prefix_sharing") and not summary["executor"]["demo_only"]:
+            checked = summary["validation"].get("sharing_replay_sha256", {})
+            expected_files = {f"replay-{i:03d}.json" for i in range(summary["replay_count"])}
+            if set(checked) != expected_files or any(digest(directory / name) != checked[name] for name in checked):
+                raise ValueError("Prefix replay changed after cross-request provenance validation")
         if not summary["validation"]["complete"]:
             raise ValueError("Equivalence requires complete runs")
         if not summary["validation"]["repeat_decisions_stable"]:
@@ -183,7 +193,8 @@ def parser():
     experiment.add_argument("--seed", type=int, default=0, help="Seed for order of strategy runs")
     experiment.add_argument("--by-family", action="store_true", help="Separate paired runs per domain/representation/region")
     experiment.add_argument("--demo", action="store_true", help="CPU plumbing fixture; not model performance or accuracy evidence")
-    experiment.add_argument("--cache-tokens", type=int, default=4096, help="Same retained-context budget for both cached orders")
+    experiment.add_argument("--cache-tokens", type=int, default=4096,
+                            help="Total retained KV token slots across previous-request paths; duplicates count")
     experiment.add_argument("--atol", type=float, default=1e-5, help="Same-order cache equivalence tolerance")
     comparison = sub.add_parser("compare-experiment", help="Recheck a four-condition trajectory experiment")
     comparison.add_argument("--workload", required=True)

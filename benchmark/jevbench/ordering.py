@@ -9,7 +9,7 @@ from .nanojev import NanoJevExecutor, pack_requests, unpack_response
 ORDERS = ("state-first", "question-first")
 
 
-def prepare_ordered_examples(payload, tokenizer, limit, upstream, order, include_context=False):
+def prepare_ordered_examples(payload, tokenizer, limit, upstream, order):
     if order not in ORDERS:
         raise ValueError("prompt_order must be state-first or question-first")
     examples = upstream.prepare_examples(payload, tokenizer, limit)
@@ -31,10 +31,6 @@ def prepare_ordered_examples(payload, tokenizer, limit, upstream, order, include
             # concatenated string that could introduce different boundary tokens.
             paths.append((state + question if order == "state-first" else question + state) + candidate)
         example["leaf_tokens"] = paths
-        if include_context:
-            # Boundary before Candidate:, independent of candidate count or text.
-            # Both orders can share this complete context within one question.
-            example["context_tokens"] = state + question if order == "state-first" else question + state
     return examples
 
 

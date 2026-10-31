@@ -1,5 +1,14 @@
 # JevServe: Execution Planning for Structured Decision Inference
 
+**Current scope correction (October 31, 2026):** Prefix sharing is exclusively
+across different completed requests. Within-request sharing is prohibited in all
+experiments. Eligible history is frozen at request entry; new KV is published
+only after full request success. This overrides older within-request strategy,
+packed-tree, workload-sharing, and cross-request-deferral text below. Current
+implementation and reproduction instructions are in [benchmark/README.md](benchmark/README.md).
+Historical P1 and mixed-scope ordering pilots are ineligible for the corrected
+study; they are not evidence of cross-request-only speedups.
+
 **Status:** Proposed course project; hypotheses and evaluation targets are not measured results.  
 **Updated:** October 29, 2026.
 **Starting point:** Fresh implementation and fresh experiments; all pre-existing project artifacts are obsolete.  
@@ -60,14 +69,14 @@ If H1 is unsupported, retain the characterization result and use a fixed strateg
 - Planning starts with independent requests, followed by bounded offline batches for the fixed-memory-budget experiment.
 - Identical tokenized paths and candidate ordering across strategies.
 - Original decision heads and complete output distributions.
-- Ordinary path batching and cached-prefix execution as the minimum comparison.
-- Packed-tree execution if implementation time and GPU support permit.
+- Independent execution, state-only cross-request caching, and blind token-prefix cross-request caching.
+- No within-request prefix sharing, including packed trees across current candidate paths.
 - A fixed precision policy for performance comparisons; separate FP32 and BF16 correctness checks.
 
 ### Deferred extensions
 
 - Online arrival scheduling, asynchronous concurrent serving, and dynamic cross-request batching beyond the bounded offline experiment.
-- Persistent prefix caches across independent requests or agent steps, except the separately scoped fixed-question/evolving-state experiment described below.
+- Multi-request-history LRU policies beyond the initial previous-completed-request cache.
 - A second compatible model or backbone.
 - New custom GPU kernels.
 - Multiple GPUs or model offloading.
@@ -98,11 +107,27 @@ External libraries and upstream model implementations may be adopted after indep
 
 Write new run artifacts to clearly identified directories and record their provenance. Do not import prior results into the new benchmark. Keep saved-response caching outside timed execution so every measured request performs actual inference. Older files may remain on disk as historical material; their removal is not required by this plan.
 
-**Implementation setup:** The fresh [benchmark harness](benchmark/README.md) supplies request validation, frozen workloads, the three-metric replay runner, memory-accounting hooks, and isolated batching sweeps. The [GPU quick start](benchmark/GPU_QUICKSTART.md) provides pinned NanoJev P0 and state-prefix P1 executors, a verified-release downloader, reproducible Linux environment, labeled dataset loaders, and token-calibrated synthetic generation. A P0 development pilot and the full-checkpoint CUDA tests have run on the course RTX 3090. P1 implements state-only sharing with reference-counted physical KV pages and compiled FlexAttention, and defaults to FP32. Its 46-test GPU suite and matched FP32 development/long-prefix pilots passed; the long pilot reduced allocated memory from 17.94 GiB for copied P1 to 4.08 GiB for paged P1. A historical copied-P1 BF16 development decision mismatch is retained as a failed acceptance case. Compare strategies only at matching precision after workload-specific equivalence checks. The CPU demo and tiny-model tests are integration checks; packed-tree execution and the planner remain to be implemented.
+**Implementation setup:** The [benchmark harness](benchmark/README.md) supplies
+strict requests, frozen workloads, replay measurement, memory accounting and
+provenance. Corrected state-only and blind executors use private SDPA forwards
+and historical KV only. Cache semantics version 3 enforces a frozen history
+snapshot and publication after complete request success. Historical copied/paged
+P1 and mixed-scope ordering GPU pilots are ineligible for this study. The corrected
+full-checkpoint suite passed 67 tests on GPU, and the fresh FP32 matrix completed
+82 configurations (76 accepted; six infeasible at 2 GiB). Results and raw evidence
+are in [EVALUATED_WORKLOADS.md](benchmark/EVALUATED_WORKLOADS.md).
 
 ## 5. Stage 1: Execution strategies
 
-**Additional controlled experiment:** [Prompt order and prefix sharing on evolving states](benchmark/ORDERING_EXPERIMENT.md) crosses state–question–candidate/question–state–candidate with independent execution/exact-prefix reuse across consecutive reads. Questions remain fixed while deterministic writes evolve states across five domains; optional query switching tests recurrence. Both cached conditions use the same bounded, single-entry policy and invalidate from the first token mismatch. Accuracy is scored against each read's current state, including first/later reads after answer changes and obsolete-answer errors. Different prompt orders may produce different answers; caching must preserve the same-order independent result. Two FP32 GPU pilots passed these cache gates; broader accuracy and performance studies remain outstanding.
+**Additional controlled experiment:** [Prompt order and prefix sharing on evolving
+states](benchmark/ORDERING_EXPERIMENT.md) compares independent and blind
+cross-request-only execution at each prompt order. The same bounded previous-request
+policy applies to both orders. First-mismatch invalidation and trajectory/replay
+resets are mandatory. Preserve the same-order model outputs; different orders
+may have different accuracy. Historical GPU cache gates did not enforce origin
+scope and are ineligible. Fresh origin-checked runs are recorded in the linked
+results report. Compare state-only against blind separately at fixed state-first
+order.
 
 ### P0: Independent-path batching
 
@@ -110,21 +135,30 @@ Encode each state–question–candidate path independently using ordinary causa
 
 This is both the reference behavior and a serious performance baseline. Study reasonable microbatch sizes and length bucketing; do not compare an optimized sharing implementation only against an unnecessarily slow default configuration.
 
-### P1: Cached-prefix execution
+### P1: State-only cross-request prefix execution
 
-Encode a state prefix once, retain its attention keys and values, then execute question and candidate suffixes against the appropriate cached prefixes. Preserve each path's positions and causal visibility.
+Match each path against KV from the previous completed request, capped at the
+state boundary. Never prefill a current state once for its own candidates or
+questions. Each unmatched suffix executes independently with correct positions.
 
-Begin with the simplest correct implementation using supported attention operations. Include cache construction, expansion or copying, suffix execution, and gathering in the throughput measurement. Account for physical copies in the memory breakdown; logical reuse does not automatically imply physical memory sharing.
+### Blind token-prefix cross-request execution
 
-The current P1 uses 128-token pages: state prefix pages are immutable and shared, suffix pages are private, and each layer attends directly to physical KV storage. The pool retains its high-water capacity between requests while clearing page ownership and contents' visibility. One temporary prefill-to-pool copy remains; no prefix KV is duplicated per candidate. Full-workload warm-up includes compilation.
+Use the same historical cache, backend, total retained-token-slot limit and
+admission policy as state-only execution. Match full token paths without
+state/question/candidate boundary restrictions. No matching text after the first
+mismatch can be reused. Always recompute the final token and original heads.
 
-An initial implementation may share only state prefixes or complete state–question prefixes. Label its sharing level precisely. Add hierarchical state-and-question sharing only when justified by the experiment and schedule.
+### Mandatory request isolation
 
-### P2: Packed-tree execution
+Freeze eligible history before executing a request. New KV is private and may
+be published only after every state/question/path succeeds and the complete
+response validates. Failed requests publish nothing. Clear cache history at
+trajectory/replay boundaries and after warm-up; the first request computes all
+paths fully. Record source request identities and executed/reused token counts,
+and verify them independently of numerical equivalence. Include lookup, clones,
+private execution, admission and cleanup in timing and memory accounting.
 
-Represent the request as a tree of shared prefixes and branches. Each token attends to its own causal predecessors and ancestors, never sibling branches. Position IDs follow the original path rather than the token's index in the packed array.
-
-Use an efficient structured-mask implementation if available. A dense quadratic mask may serve as a small correctness reference, but its limitations must be visible in performance results. Packing, mask preparation, and leaf gathering are included in measured execution. Separate initial compilation/warm-up from steady-state runs using the common protocol.
+Packed-tree sharing among paths of one request is outside this study.
 
 ### Configurations and fairness
 
@@ -265,7 +299,7 @@ Use an exclusive GPU where possible, warm each execution path consistently, rand
 |---|---:|---:|---:|
 | Independent-path batching | measured | measured | measured or N/A |
 | Cached-prefix execution | measured | measured | measured or N/A |
-| Packed-tree execution, if implemented | measured | measured | measured or N/A |
+| Blind cross-request token-prefix caching | measured | measured | measured or N/A |
 | Observation-driven planner | measured | measured | measured or N/A |
 
 Place the memory-component/pool-occupancy breakdown alongside this table when explaining memory behavior. State the workload, batching configuration, memory accounting boundary, completed/attempted counts, and correctness-test status in its caption. Do not add latency, kernel timing, oracle regret, or agreement-rate columns.
@@ -423,7 +457,7 @@ Prioritize two correct executors and a reliable benchmark over three incomplete 
 |---|---|
 | No meaningful strategy crossover | Report the finding; use a fixed policy or simple fallback rather than an unnecessary learned planner. |
 | A simple heuristic matches the planner | Adopt or highlight the heuristic; complexity is not itself a contribution. |
-| Packed-tree backend is slow or difficult to compile | Keep it optional; finish the two-strategy study. |
+| Cache lookup/copy overhead dominates | Report the overhead and retain independent execution as a baseline. |
 | Cached execution introduces numerical or masking errors | Stop accepting its performance results until correctness is established. |
 | Real tasks are mostly short, single-question requests | Report this honestly; separate stress-test benefits from real-workload benefits. |
 | Memory estimates fail on unfamiliar shapes | Use conservative margins/fallbacks and report failures and retry cost. |
@@ -447,6 +481,6 @@ If planning provides little benefit, that is a valid experimental outcome. The f
 4. Select labeled datasets and create new configurations, loaders, splits, manifests, and reference output records.
 5. Implement the three-metric replay harness, including allocated-memory and internal pool-occupancy accounting; add the bounded offline batching sweep after serial execution is validated.
 6. Generate the initial synthetic shape grid and freeze its manifests.
-7. Implement cached-prefix execution, validate it, and produce the first strategy comparison.
+7. Validate corrected cross-request-only cached execution on the GPU, then produce fresh state-only versus blind stream comparisons. Historical within-request results cannot fill this gate.
 
 The first research artifact is a reliable strategy comparison and winner map. The planner follows from that evidence.

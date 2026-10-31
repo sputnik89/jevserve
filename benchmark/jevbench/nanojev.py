@@ -81,9 +81,12 @@ def unpack_response(requests, mapping, response):
 
 class NanoJevExecutor:
     def __init__(self, config, ledger):
-        allowed = {"checkpoint_dir", "precision", "max_length", "batch_questions", "seed"}
+        allowed = {"checkpoint_dir", "precision", "max_length", "batch_questions", "seed", "memory_components"}
         if set(config) - allowed:
             raise ValueError("Unknown NanoJev settings: " + str(set(config) - allowed))
+        self.memory_components = config.get("memory_components", False)
+        if type(self.memory_components) is not bool:
+            raise ValueError("memory_components must be Boolean")
         root = Path(config.get("checkpoint_dir", "models/nanojev")).expanduser().resolve()
         self.hashes = verify_bundle(root)  # hash actual weights/source before import or model loading
         self.batch_questions = config.get("batch_questions", 4)
@@ -118,12 +121,15 @@ class NanoJevExecutor:
         # Observe coarse boundaries, not every transformer operation. The allocator
         # high-water mark remains authoritative; hooks do not claim its exact breakdown.
         self.handles = []
-        for module in (self.predictor.model.backbone, self.predictor.model):
-            self.handles.append(module.register_forward_pre_hook(lambda m, args: self._capture()))
-            self.handles.append(module.register_forward_hook(lambda m, args, result: self._capture()))
+        if self.memory_components:
+            for module in (self.predictor.model.backbone, self.predictor.model):
+                self.handles.append(module.register_forward_pre_hook(lambda m, args: self._capture()))
+                self.handles.append(module.register_forward_hook(lambda m, args, result: self._capture()))
         self._capture()
 
     def _capture(self):
+        if not self.memory_components:
+            return
         live = self.torch.cuda.memory_allocated(self.device)
         residual = live - self.persistent_bytes
         if residual < 0:
@@ -144,11 +150,14 @@ class NanoJevExecutor:
                 "precision": {"parameter_storage": "float32", "compute": self.precision, "tf32": False},
                 "max_length": self.predictor.limit, "batch_questions": self.batch_questions,
                 "seed": self.seed, "temperature": 1.0, "prefix_sharing": False,
+                "memory_components": self.memory_components,
                 "execution": "Pinned upstream DecisionPredictor; all candidates of a question stay together",
                 "boolean_decoding": "Harness p(true)>=0.5; native value field is ignored",
-                "memory_accounting": "Physical model storages + remaining live allocator bytes at model/backbone "
+                "memory_accounting": ("Allocator peaks and optional NVML sampling; component snapshots not instrumented"
+                                     if not self.memory_components else
+                                     "Physical model storages + remaining live allocator bytes at model/backbone "
                                      "boundaries. P0 has no retained request cache/pool. Temporary includes "
-                                     "unattributed allocator storage; internal transient peaks may be missed."}
+                                     "unattributed allocator storage; internal transient peaks may be missed.")}
 
     def predict_batch(self, requests):
         payload, mapping = pack_requests(requests)

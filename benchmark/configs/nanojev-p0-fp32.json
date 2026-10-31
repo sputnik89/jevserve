@@ -2,5 +2,6 @@
   "checkpoint_dir": "models/nanojev",
   "precision": "fp32",
   "batch_questions": 4,
-  "seed": 0
+  "seed": 0,
+  "memory_components": false
 }

@@ -109,6 +109,7 @@ def path_features(examples):
             "candidate_counts": [len(ex["candidate_ids"]) for ex in examples],
             "path_lengths": lengths, "longest_path": max(lengths), "total_path_tokens": total,
             "unique_prefix_tree_tokens": unique, "sharing_ratio": total / unique,
+            "sharing_feature_scope": "within-request structure only; not eligible cross-request reuse",
             "padding_tokens_if_all_paths_batched": len(paths) * max(lengths) - total}
 
 

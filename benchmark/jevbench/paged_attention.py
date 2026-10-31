@@ -1,4 +1,8 @@
-"""State-owned prefix pages and private suffix pages, read directly by FlexAttention.
+"""Historical paged-attention primitive; not used by current cached executors.
+
+Its old current-request shared-prefix execution is ineligible for this study.
+Current state-only and blind executors use independent SDPA paths and historical
+KV only. This module is retained for historical kernel/mask reference tests.
 
 No logical [paths, heads, prefix + suffix, dim] KV tensor is constructed. The
 last (possibly partial) prefix page is immutable; suffixes start on fresh pages.
