@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "source_sha256": "65b592bb46196df7259d4e5ad8da9303c427826889ba9e4cc355be27eb7dd7d7",
+  "results_archive_sha256": "7229f5e374b6fbad5185f9ba44ec00d872562342da221a6f5e884af7ab9d202a",
+  "gpu_uuid": "de37ed87-9e7c-4a67-dadc-e94aa13ec13c",
+  "trials": 14,
+  "unique_requests": 70,
+  "measured_replays_per_trial": 5,
+  "all_accepted": true,
+  "local_reanalysis_passed": true,
+  "maximum_probability_error": 1.4007091522216797e-06
+}

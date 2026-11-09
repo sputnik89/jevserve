@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "sharing_scope": "intra_request_only",
+  "checks": [
+    {
+      "state_tokens": 64,
+      "forward_shapes": [
+        [
+          4,
+          94
+        ],
+        [
+          1,
+          64
+        ],
+        [
+          4,
+          30
+        ],
+        [
+          1,
+          64
+        ],
+        [
+          4,
+          30
+        ]
+      ],
+      "maximum_probability_error": 3.5762786865234375e-07
+    },
+    {
+      "state_tokens": 129,
+      "forward_shapes": [
+        [
+          4,
+          159
+        ],
+        [
+          1,
+          129
+        ],
+        [
+          4,
+          30
+        ],
+        [
+          1,
+          129
+        ],
+        [
+          4,
+          30
+        ]
+      ],
+      "maximum_probability_error": 1.7881393432617188e-07
+    }
+  ],
+  "checkpoint_sha256": "f68c47d66998231b86b7e91b4ed5e82ae23acf104c8b7cd6d165c3ac7b7ffe1b",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "torch": "2.14.0+cu130",
+  "note": "Full checkpoint and actual CUDA kernels; diagnostic checks, not benchmark timings."
+}

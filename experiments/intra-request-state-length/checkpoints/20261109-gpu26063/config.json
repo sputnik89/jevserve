@@ -1,0 +1,32 @@
+{
+  "experiment": "intra-request-state-length",
+  "sharing_scope": "intra_request_only",
+  "state_tokens": [
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "samples_per_length": 10,
+  "request_batch_size": 1,
+  "states_per_request": 1,
+  "questions_per_state": 1,
+  "candidates_per_question": 4,
+  "batch_questions": 1,
+  "precision": "fp32",
+  "tf32": false,
+  "seed": 0,
+  "warmup_replays": 1,
+  "measured_replays": 5,
+  "absolute_probability_tolerance": 1e-05,
+  "question": "Select the best description for aspect 0.",
+  "candidate_texts": [
+    "Description 0: river",
+    "Description 1: river",
+    "Description 2: river",
+    "Description 3: river"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "device": "cuda:0",
+  "total_memory_bytes": 25295323136,
+  "cuda_runtime": "13.0",
+  "process_sampling": {
+    "status": "sampled",
+    "peak_bytes": 354418688,
+    "samples": 2,
+    "error": null,
+    "interval_seconds": 0.1,
+    "pid": 110361,
+    "device_uuid": "de37ed87-9e7c-4a67-dadc-e94aa13ec13c",
+    "boundary": "Current worker PID only; no child processes. May miss short peaks. Overlaps allocator counters; never add these readings together."
+  },
+  "packages": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "safetensors": "0.8.0",
+    "numpy": "2.5.3",
+    "huggingface-hub": "1.33.0",
+    "datasets": "5.1.0",
+    "nvidia-ml-py": "13.615.71"
+  }
+}
