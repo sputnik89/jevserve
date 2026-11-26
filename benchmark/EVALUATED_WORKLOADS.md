@@ -84,3 +84,67 @@ All 59 completed nonreference runs passed identical decoded answers and full can
 Frozen source archive SHA256: `f52dc2cc149ce04937aa1a6d2d244e1b43040fe3b925fe5ebce57d4a73a200e0`. CUDA suite: 67 passed, 0 skipped, 87.275 seconds. See [test log](artifacts/cross-request-study-20261031/tests-final.log), [CUDA receipt](artifacts/cross-request-study-20261031/cuda-validation.json), [collection receipt](artifacts/cross-request-study-20261031/collection.json), and [audit](artifacts/cross-request-study-20261031/audit.json). The result bundle contains frozen workloads/manifests, token audits, all worker configs/logs/receipts, raw replay predictions, summaries, equivalence reports, and ordering analyses.
 
 Superseded local demos, historical within-request/mixed-scope GPU outputs, prototype timing runs, old job logs, and the superseded 66-test CUDA results were deleted. Frozen input payloads were hash-checked and preserved before cleanup; model weights, tokenizer, source snapshots, dataset caches, and environments remain. Deletion receipts are in `artifacts/cross-request-study-20261031/cleanup-*.json`. No historical metric table is used as evidence for this study.
+
+## Jev Decisions long-context pilot
+
+The held-out pilot uses 100 labeled tool choices from 25 trajectories. Scanning
+354,635 test decisions yielded 70,678 eligible requests after tokenization,
+100,508 overlength requests, 8,515 with an unsupported candidate set, and
+174,934 ineligible decisions. The 25 highest-ranked four-decision windows
+contain 52 Nemotron-SFT-Agentic-v2 requests and 48 Open-SWE-Traces requests.
+The longest candidate path per request ranges from 6,477 to 8,187 tokens, with
+a median of 7,754. Each replay evaluates 612 candidate paths.
+
+The token audit measured 3,471,690 path tokens on the 75 follow-up requests.
+Before applying the retention budget, state-first has 3,136,526 matching
+historical tokens for both sharing policies. Question-first blind matching has
+3,244,778. The 25 cold requests account for another 1,077,776 path tokens.
+These counts measure potential reuse against the preceding completed decision.
+Actual reused tokens and GPU throughput come from the measured workers.
+
+The frozen requests have SHA-256
+`cc2ae4dd3b2ca89526af617e8c2e388400a031e230d66ecb73dbd9b0c54b631f`.
+The [selection manifest](artifacts/jev-decisions-100/frozen/manifest.json),
+[per-path token audit](artifacts/jev-decisions-100/results/token-audit.json),
+and [CUDA test log](artifacts/jev-decisions-100/tests-with-reference.log)
+describe the exact sample and runtime checks.
+
+All eight configurations were attempted on the same RTX 3090 in FP32. Each
+completed condition used one warm-up and five measured replays. Throughput is
+the median over whole replays. Peak memory is the maximum allocated by PyTorch
+over those five replays. Each accuracy denominator is 100 decisions.
+
+| Prompt order | Sharing policy | Retained slots | Requests/s | Peak GiB | Correct | Follow-up tokens reused | Follow-up tokens computed |
+|---|---|---:|---:|---:|---:|---:|---:|
+| State-first | Independent | — | OOM | — | — | — | — |
+| State-first | State-only | 4,096 | 0.1751 | 6.22 | 40 | 1,880,064 | 1,591,626 |
+| State-first | Blind | 4,096 | 0.1759 | 6.22 | 40 | 1,880,064 | 1,591,626 |
+| State-first | State-only | 8,192 | 0.3716 | 7.82 | 40 | 3,136,526 | 335,164 |
+| State-first | Blind | 8,192 | 0.3731 | 7.82 | 40 | 3,136,526 | 335,164 |
+| Question-first | Independent | — | OOM | — | — | — | — |
+| Question-first | Blind | 4,096 | 0.1743 | 6.22 | 40 | 1,880,064 | 1,591,626 |
+| Question-first | Blind | 8,192 | 0.4115 | 7.72 | 40 | 3,244,778 | 226,912 |
+
+Increasing cache capacity from 4,096 to 8,192 slots raised median throughput
+2.12× for both state-first policies and 2.36× for question-first blind sharing.
+At 8,192 slots, question-first blind sharing was 10.3% faster than state-first
+blind sharing and computed 108,252 fewer follow-up tokens. Changing prompt
+order changed 13 decoded choices. Accuracy was 40% for both orders, a difference
+of 0 percentage points with a trajectory-cluster bootstrap 95% interval of
+−4 to +4 points.
+
+Both timed independent baselines exhausted GPU memory during warm-up, so a
+throughput speedup against independent execution is unavailable. A separate
+correctness run for each order forwarded each complete candidate independently
+with KV caching disabled, then applied the original head to the full candidate
+set. All 30 cached replays passed the cross-request provenance checks and
+matched their same-order reference on all decoded choices. The maximum absolute
+difference across 18,360 candidate probabilities was 1.43 × 10⁻⁶, within the
+prespecified 10⁻⁵ tolerance. The final GPU test suite passed all 71 tests.
+
+Slurm jobs 31364 and 31402 produced the timed runs. Job 31449 produced the
+correctness references. The earlier allocation's interrupted attempt was
+retained separately and contributed no measurements. See the
+[timed receipts](artifacts/jev-decisions-100/results/results.json),
+[correctness report](artifacts/jev-decisions-100/correctness/verification.json),
+and [downloadable study bundle](artifacts/jev-decisions-100.tar.gz).

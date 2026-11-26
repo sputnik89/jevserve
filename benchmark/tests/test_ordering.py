@@ -277,6 +277,29 @@ class OrderedModelTests(unittest.TestCase):
         finally:
             handle.remove()
 
+    def test_serial_reference_recomputes_each_unpadded_path_and_preserves_set_scores(self):
+        import torch
+        from jevbench.serial_reference import serial_backbone
+        model = self.predictor.model
+        original = model.backbone
+        payload, _ = pack_requests(self.rows)
+        for order in ORDERS:
+            examples = prepare_ordered_examples(payload, self.tokenizer, 8192, self.upstream, order)
+            with torch.inference_mode():
+                expected, _ = model(examples, self.tokenizer.pad_token_id)
+                calls = []
+                hook = original.register_forward_pre_hook(
+                    lambda _, args, kw: calls.append((kw["input_ids"].tolist(), kw["use_cache"])),
+                    with_kwargs=True)
+                try:
+                    model.backbone = serial_backbone(original)
+                    actual, _ = model(examples, self.tokenizer.pad_token_id)
+                finally:
+                    model.backbone = original
+                    hook.remove()
+            self.assertEqual(calls, [([p], False) for e in examples for p in e["leaf_tokens"]])
+            torch.testing.assert_close(actual, expected, rtol=0, atol=1e-5)
+
     def test_cached_reads_match_each_order_across_edits_query_changes_and_capacity_limits(self):
         from jevbench.ordered_prefix import OrderedPrefixExecution
         rows = [model_input(r) for r in evolving_rows(domains=["key-value"], regions=["front"], records=6,
