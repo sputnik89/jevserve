@@ -296,3 +296,48 @@ run uses one GPU; all strategies for a workload are pinned to the same queue/car
 CPU affinities, device IDs and allocation IDs are recorded. Rates are never summed
 across concurrent workers. Per-layer component profiling is excluded consistently;
 allocator peak memory remains measured.
+
+## Long Jev Decisions pilot
+
+From `benchmark/` with the pinned GPU environment, prepare the held-out workload
+and run the matrix inside one single-GPU Slurm allocation. Preparation can run
+on a CPU machine with the pinned tokenizer bundle, PyArrow and tokenizers.
+
+```sh
+python -m jevbench prepare-jev-decisions --checkpoint models/nanojev --workers 4 \
+  --out artifacts/jev-decisions-100/frozen
+python scripts/run_decisions_study.py --checkpoint models/nanojev \
+  --workload artifacts/jev-decisions-100/frozen --out artifacts/jev-decisions-100/results
+```
+
+The importer verifies the published test shard from
+[samatv256/jev-decisions-v1](https://huggingface.co/datasets/samatv256/jev-decisions-v1/tree/c12aadf1f01c72616bfab0b02480e21806397669).
+Supply `--shard PATH` to use a local copy. Each source decision becomes one
+Choice request. The pilot ranks each trajectory's best four consecutive
+eligible decisions by the sum of their longest complete candidate-path lengths.
+Every candidate must fit the checkpoint's 8,192-token limit. The manifest lists
+the selected windows, source revision, exclusion counts and attribution.
+Each request carries its source coordinates and path lengths outside model input.
+
+The study runs independent and blind execution in both prompt orders, plus
+state-only sharing in state-first order. Both cached policies use 4,096 and
+8,192 total retained slots. Each of the 25 trajectories starts cold. The
+scorecard reports potential, reused and computed path tokens over its 75
+follow-ups, alongside throughput, peak memory, and request accuracy. Potential
+counts use exact matches against the previous completed request before applying
+the retention budget and reserve the final token for execution. The raw replays,
+token audit, equivalence checks and worker logs accompany the scorecard. Use
+`--resume` with the same workload, result directory and GPU after an interrupted
+allocation. A partial worker starts over in a fresh process.
+
+If a timed independent baseline exhausts GPU memory, run its separate
+correctness reference after all eight attempts on the same GPU. The reference
+executes one unpadded candidate at a time with KV caching disabled, then supplies
+all candidate features to the pinned model's original set head. The verification
+report compares every measured cached replay to its same-order reference. The
+timed OOM receipt stays in the study scorecard.
+
+```sh
+python scripts/verify_decisions_references.py --workload artifacts/jev-decisions-100/frozen \
+  --study artifacts/jev-decisions-100/results --out artifacts/jev-decisions-100/correctness
+```

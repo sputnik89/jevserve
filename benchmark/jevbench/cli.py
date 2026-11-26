@@ -138,6 +138,11 @@ def parser():
     tasks.add_argument("--limit", type=int, default=64, help="Requests per dataset")
     tasks.add_argument("--seed", type=int, default=0)
     tasks.add_argument("--out", required=True)
+    decisions = sub.add_parser("prepare-jev-decisions", help="Freeze the longest eligible Jev Decisions windows")
+    decisions.add_argument("--checkpoint", default="models/nanojev")
+    decisions.add_argument("--workers", type=int, default=1, help="Parallel CPU shard scanners")
+    decisions.add_argument("--shard", help="Local copy of the pinned test parquet")
+    decisions.add_argument("--out", required=True)
     tokens = sub.add_parser("token-grid", help="Freeze synthetic requests calibrated with the pinned tokenizer")
     tokens.add_argument("--checkpoint", default="models/nanojev")
     tokens.add_argument("--state-tokens", type=integers, default=[64, 512, 2048])
@@ -241,6 +246,10 @@ def main(argv=None):
                 Path(args.out).parent.mkdir(parents=True, exist_ok=True)
                 write_json(args.out, result)
             print(result)
+        elif args.command == "prepare-jev-decisions":
+            from .decisions import prepare_decisions
+            result = prepare_decisions(args.out, args.checkpoint, args.shard, args.workers)
+            print(f"Frozen {result['request_count']} decisions")
         elif args.command == "tasks":
             from .gpu_workloads import prepare_tasks
             result = prepare_tasks(args.out, args.tasks.split(","), args.partition, args.limit, args.seed)
