@@ -1,0 +1,24 @@
+{
+  "verified_utc": "2026-11-29T10:15:21.786161+00:00",
+  "protected_file_count": 5169,
+  "all_protected_files_unchanged": true,
+  "copied_short_input_files": 8,
+  "copied_short_inputs_identical": true,
+  "shared_executor_and_scheduling_logic_unchanged": true,
+  "historical_sharing_contract_implementations_unchanged": true,
+  "gpu_dependency_lock_unchanged": true,
+  "local_tests": {
+    "run": 126,
+    "passed": 120,
+    "cuda_only_skipped": 6,
+    "failed": 0,
+    "log_sha256": "6c4fe03be108ff9ea16c6788f4cf48867413dedfa59f9d1b47161f72a36b0b00"
+  },
+  "isolated_scheduler_bundle_entrypoints": "passed",
+  "existing_scheduler_results_audit": {
+    "accepted_conditions": 28,
+    "metrics_unchanged": true,
+    "only_changed_report_field": "auditor_source_hashes"
+  },
+  "gpu_jobs_launched": false
+}

@@ -1,0 +1,55 @@
+{
+  "verified_utc": "2026-11-29T09:36:53.439645+00:00",
+  "source": "archives/",
+  "destination": "archive/",
+  "all_passed": true,
+  "old_directory_removed": true,
+  "file_count": 5,
+  "entries": {
+    "retirement-candidates": {
+      "mode": 493,
+      "mtime_ns": 1795888803235120872,
+      "kind": "directory"
+    },
+    "retirement-candidates/20261129-experiment-code": {
+      "mode": 493,
+      "mtime_ns": 1795888803395540149,
+      "kind": "directory"
+    },
+    "retirement-candidates/20261129-experiment-code/README.md": {
+      "mode": 420,
+      "mtime_ns": 1795888803395566941,
+      "kind": "file",
+      "size": 1481,
+      "sha256": "ef30519274f40ead8a7f396c2feb1179703c2cef76ee3210c542bc03a32ebe9d"
+    },
+    "retirement-candidates/20261129-experiment-code/SHA256SUMS": {
+      "mode": 420,
+      "mtime_ns": 1795888803395511065,
+      "kind": "file",
+      "size": 244,
+      "sha256": "31d1128b899cfefd9a59774b531ad9cb31a36e77e4dc6a32ff685a60ad9551c2"
+    },
+    "retirement-candidates/20261129-experiment-code/manifest.json": {
+      "mode": 420,
+      "mtime_ns": 1795888803394067494,
+      "kind": "file",
+      "size": 4933,
+      "sha256": "8e9293630a80f1bc97462aa54636a29341ea67653eb47c7ca0d85797852d9e85"
+    },
+    "retirement-candidates/20261129-experiment-code/source.tar.gz": {
+      "mode": 420,
+      "mtime_ns": 1795888803243822883,
+      "kind": "file",
+      "size": 45321,
+      "sha256": "f99bf026f68cc8e256d80c2dc7b627f85e078c35b3ccd789f8e609e0ad6952da"
+    },
+    "retirement-candidates/20261129-experiment-code/verification.json": {
+      "mode": 420,
+      "mtime_ns": 1795888803395373896,
+      "kind": "file",
+      "size": 409,
+      "sha256": "49b95cb361db177b7138a7ed50523b2b790e3a739451031c5b14cbf77f1e93dd"
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "created_utc": "2026-11-28T18:00:03.393689+00:00",
+  "status": "archive_only_original_directories_retained",
+  "proposed_retirement_directories": [
+    "experiments/cross-request-only",
+    "experiments/intra-request-state-length"
+  ],
+  "archive": "source.tar.gz",
+  "archive_sha256": "f99bf026f68cc8e256d80c2dc7b627f85e078c35b3ccd789f8e609e0ad6952da",
+  "file_count": 22,
+  "files": [
+    {
+      "path": "experiments/cross-request-only/AGENTS.md",
+      "bytes": 481,
+      "sha256": "b2b8690d9d5f888a25c1aa03a114f146b93d5d455f9a1a963999709d2ce20904",
+      "mode": 420
+    },
+    {
+      "path": "experiments/cross-request-only/README.md",
+      "bytes": 23584,
+      "sha256": "dd57026211334841682da668a0cc684204a654da6bfb3576460cbd3603801a06",
+      "mode": 420
+    },
+    {
+      "path": "experiments/cross-request-only/configs/nanojev-ordering.json",
+      "bytes": 131,
+      "sha256": "7fe82c4cb0de8fbfd7b48b6c1118480177f64b871f337aae5af21cf17c1147cc",
+      "mode": 420
+    },
+    {
+      "path": "experiments/cross-request-only/configs/nanojev-p0-fp32.json",
+      "bytes": 131,
+      "sha256": "6398545b49a2b2cceadb6212e53c30f87d8e85b69ccbec8181d325c310c3ac60",
+      "mode": 420
+    },
+    {
+      "path": "experiments/cross-request-only/configs/nanojev-p0.json",
+      "bytes": 131,
+      "sha256": "5542203033e6a87d1695d06d87bbdb725f966045a6967b63af816cae206ea9e1",
+      "mode": 420
+    },
+    {
+      "path": "experiments/cross-request-only/configs/nanojev-p1.json",
+      "bytes": 155,
+      "sha256": "c50dc5505abedf092d8b0cbc6511a0fc77d0e8be476b1ae9e100f59c5d08983d",
+      "mode": 420
+    },
+    {
+      "path": "experiments/cross-request-only/ordering.md",
+      "bytes": 5780,
+      "sha256": "f4368aa89afe3fe56627067814a32769abbbd8dfa0468efa52abcf365869ea4b",
+      "mode": 420
+    },
+    {
+      "path": "experiments/cross-request-only/scripts/run_cross_request_study.py",
+      "bytes": 21719,
+      "sha256": "efe9e299f199613b18d1add2a25bd1e5d2431f64e70aa3c52e48287c9912fa35",
+      "mode": 420
+    },
+    {
+      "path": "experiments/cross-request-only/scripts/run_decisions_study.py",
+      "bytes": 11320,
+      "sha256": "37ecbf47efbdb8d6245acffe389b494777cb69dc2c807772a5975ba91fca5f28",
+      "mode": 420
+    },
+    {
+      "path": "experiments/cross-request-only/scripts/verify_decisions_references.py",
+      "bytes": 3856,
+      "sha256": "de9139ae4bb3fa68b01b0e5d1b4c0970ca55de823058738e2e1f441661e09bc0",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/.gitignore",
+      "bytes": 22,
+      "sha256": "3eee86435e69d845524717fcb550f3e64eaa113da652f0603e41d1f5170bfcbd",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/AGENTS.md",
+      "bytes": 643,
+      "sha256": "78aece05473aa5646a89830139c88af5481fd1523447403ef53557338da41ba2",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/README.md",
+      "bytes": 11609,
+      "sha256": "f48ee4000776c8c8a354e517a468fcfc88b40e43d1b69b9fb9f18dfd046cc6c5",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/executors.py",
+      "bytes": 6727,
+      "sha256": "0a3bf3303b5dd414b738080ea531e6e6e9c96200f2052135deab6f8a7fffd003",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/gpu_validate.py",
+      "bytes": 3502,
+      "sha256": "5e995ce0dcb6fe54ebe8e11e89e8f9a40e2c9c9e8cd6f4e2a32edc8d4e05995b",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/run.py",
+      "bytes": 17924,
+      "sha256": "1e9ddd607df0937da322c9888233d894df485452de3dabfea74bdc90176d44dc",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/run_gpu.sh",
+      "bytes": 4217,
+      "sha256": "9e436209abb203de3bcf145259f7ec1c8362afd549821bc34561b68be863cdf1",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/setup.json",
+      "bytes": 657,
+      "sha256": "c832b253d4f59e59cee537884ee590f86fa9fc47f170fa6a0de1f7322f4d3d1e",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/slurm_launch.py",
+      "bytes": 4923,
+      "sha256": "5d2c29ae7488622669a006a2a2ab1e1b7dac55a9ca13f2817631cbc8659ad1a2",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/stage_assets.py",
+      "bytes": 8587,
+      "sha256": "ed8c920815eb2f8a5b45d3952a9e476724ce5eff9ba837c7b8f029514cc69676",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/test_experiment.py",
+      "bytes": 11260,
+      "sha256": "b5429f40bae5a5d5a56c26284d4f6e1ad307f72a85287d8acee19384276b5bde",
+      "mode": 420
+    },
+    {
+      "path": "experiments/intra-request-state-length/workload.py",
+      "bytes": 6778,
+      "sha256": "aebf7ae284f245976d33e846b2b08d89faac18976b3e4868865ad4b10886a447",
+      "mode": 420
+    }
+  ]
+}

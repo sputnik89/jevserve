@@ -1,0 +1,137 @@
+{
+  "reference_sha256": "47c866d54fe0c853e463f35b4f138d09bb77fe80543ca025464a0c32174c5447",
+  "workload_sha256": "3d9bc7126a0a97c59b0dd5fb1d2e8df3d416a95448794becb1e579983532fffa",
+  "prompt_order": "state-first",
+  "workers": {
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/public-eval/full-path-batching/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 42.88776563631511,
+        "peak_allocated_gpu_gib": 2.2501659393310547,
+        "request_accuracy": 0.46875
+      },
+      "by_source": {
+        "arc-easy": {
+          "request_accuracy": 0.25,
+          "correct_requests": 16,
+          "labeled_requests": 64,
+          "request_throughput_rps": 40.25718527702705
+        },
+        "boolq": {
+          "request_accuracy": 0.6875,
+          "correct_requests": 44,
+          "labeled_requests": 64,
+          "request_throughput_rps": 45.88967096456046
+        }
+      },
+      "max_probability_error": 4.172325134277344e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "1e90abe50cb41058705a1a37f5768031afd1e0517ba7d22c7d0f454c4ff016be",
+      "replays_audited": 5
+    },
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/public-eval/full-path-microbatching/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 42.72104620145352,
+        "peak_allocated_gpu_gib": 2.2501659393310547,
+        "request_accuracy": 0.46875
+      },
+      "by_source": {
+        "arc-easy": {
+          "request_accuracy": 0.25,
+          "correct_requests": 16,
+          "labeled_requests": 64,
+          "request_throughput_rps": 40.08927099002436
+        },
+        "boolq": {
+          "request_accuracy": 0.6875,
+          "correct_requests": 44,
+          "labeled_requests": 64,
+          "request_throughput_rps": 45.72623032397412
+        }
+      },
+      "max_probability_error": 4.172325134277344e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "02966002620081e15dc70a17ef061f1adb8653da7c11bc09933f0d43ab613e46",
+      "replays_audited": 5
+    },
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/public-eval/within-request-sharing/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 20.901273286118652,
+        "peak_allocated_gpu_gib": 2.4912586212158203,
+        "request_accuracy": 0.46875
+      },
+      "by_source": {
+        "arc-easy": {
+          "request_accuracy": 0.25,
+          "correct_requests": 16,
+          "labeled_requests": 64,
+          "request_throughput_rps": 20.898509162781778
+        },
+        "boolq": {
+          "request_accuracy": 0.6875,
+          "correct_requests": 44,
+          "labeled_requests": 64,
+          "request_throughput_rps": 20.904831450490764
+        }
+      },
+      "max_probability_error": 5.662441253662109e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "878a5ea8f44c65517677161c0d02ef74e17f2fb05716582afa5af1c3721fca37",
+      "replays_audited": 5
+    },
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/public-eval/within-and-cross-request-sharing-cache-4096/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 18.56522528715281,
+        "peak_allocated_gpu_gib": 2.58433198928833,
+        "request_accuracy": 0.46875
+      },
+      "by_source": {
+        "arc-easy": {
+          "request_accuracy": 0.25,
+          "correct_requests": 16,
+          "labeled_requests": 64,
+          "request_throughput_rps": 18.587264279662673
+        },
+        "boolq": {
+          "request_accuracy": 0.6875,
+          "correct_requests": 44,
+          "labeled_requests": 64,
+          "request_throughput_rps": 18.545738587017038
+        }
+      },
+      "max_probability_error": 5.662441253662109e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "c809742fcc36bc7875a5aa6cb8c102809bed4394687ac50d538c7a6e2016f057",
+      "replays_audited": 5
+    },
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/public-eval/within-and-cross-request-sharing-cache-8192/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 19.200975349469314,
+        "peak_allocated_gpu_gib": 2.58433198928833,
+        "request_accuracy": 0.46875
+      },
+      "by_source": {
+        "arc-easy": {
+          "request_accuracy": 0.25,
+          "correct_requests": 16,
+          "labeled_requests": 64,
+          "request_throughput_rps": 19.208693515687553
+        },
+        "boolq": {
+          "request_accuracy": 0.6875,
+          "correct_requests": 44,
+          "labeled_requests": 64,
+          "request_throughput_rps": 19.199494944387627
+        }
+      },
+      "max_probability_error": 5.662441253662109e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "f10c75dc8e1ba9ab6f178d624da787d12ff76bb8bef0c03cbe8f0d12a884d934",
+      "replays_audited": 5
+    }
+  }
+}

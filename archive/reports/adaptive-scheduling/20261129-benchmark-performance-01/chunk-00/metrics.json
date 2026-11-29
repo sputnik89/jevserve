@@ -1,0 +1,2167 @@
+{
+  "complete": false,
+  "plan_sha256": "e97a8c7eebd3bd3f5e2aba7b6bf47c015fe737b944bc7983561c7716acf3aa8c",
+  "auditor_source_hashes": {
+    "benchmark/jevbench/__init__.py": "41e0bd1795aa978c833bfb5d89e436cf1dc3a5f9b879371f43fe9e44cbc142eb",
+    "benchmark/jevbench/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "benchmark/jevbench/cached_prefix.py": "22bdc42277cfa6fbc7bd5453dfe82fe2f0a98a858728b129d3414c4d2c3f471b",
+    "benchmark/jevbench/cli.py": "dd967619c0b0658501e4af104b43b7bc53cc58217aedca4776b1585969c974d2",
+    "benchmark/jevbench/contract.py": "b35ad8753a835e68d1662ea7448468f0f984c0b617bd5a8af040e8873d0ce0e2",
+    "benchmark/jevbench/decisions.py": "9818c831b60ee9099847e40428c297f8a523e549c616cd7f329b63e687582073",
+    "benchmark/jevbench/evolving_workloads.py": "b010ec454fc6608062612aaff5fca7344f95d699da9d963fcd154f8c35f143e2",
+    "benchmark/jevbench/executors.py": "d841e4a051bc000527dabba785a8a4b5c7ae9eba602ce261abd47b249e0bd65c",
+    "benchmark/jevbench/gpu_check.py": "f5be20c9b84a011f7b01b457d717fed5b8fad4957dd7ad7458626ca17d8b0385",
+    "benchmark/jevbench/gpu_workloads.py": "7a56b57b5f24315f71d4fd105187a0897f476253d68706bee971339cc658d699",
+    "benchmark/jevbench/memory.py": "b18716e355ac438a5601b9698a2fde9d19a39726501f39b00f49190db5cba35f",
+    "benchmark/jevbench/nanojev-release.json": "3b32a33b6f4ff41941949ba2adfbde1c0fcf5b0e5a7efb0975edf9b82c1e3266",
+    "benchmark/jevbench/nanojev.py": "352d13898cf2bf85f44ffd3556ff1a3c39b42cc2ab75390d56f578bb0febc853",
+    "benchmark/jevbench/ordered_prefix.py": "8d6219e340a715ddc91976a0e36e53ba413529eebb253dcd8e82db15e57e2079",
+    "benchmark/jevbench/ordering.py": "e83f5f938c14e8353014cf294ebae255f17f5c7fd27f145f92d33117cdfdcfe8",
+    "benchmark/jevbench/ordering_experiment.py": "e12133ffb0d28d6532dba17e2600951debb1352ddbad7c96e406e73e970e2e72",
+    "benchmark/jevbench/paged_attention.py": "d1ff2d0d641534a06fc8439d38542980933424f66a6ffa94a3ebac3ea6c3a30c",
+    "benchmark/jevbench/process_memory.py": "8976b82f363381c8765895e56a645434d054d93f0042822b20f11d918ca5dab8",
+    "benchmark/jevbench/runner.py": "a551218229b044dc217a0f94796c797fc5379b430c2b71cc13d5d3d2bf0cdfcb",
+    "benchmark/jevbench/serial_reference.py": "41d358211f3a19f2edc12e01c0c7d0201d2f741d7d32c59e9d7b8365ef667ce7",
+    "benchmark/jevbench/sharing.py": "9c361f2f58f0e125651ad0e4e06b9ee537f63396347bc02a5fff4615ca9547a6",
+    "benchmark/jevbench/workloads.py": "dabe37d9f81d6ed62a54513dfae43b2cbb59c882286554b6f6a01cc3d0944cf6",
+    "benchmark/requirements-gpu.txt": "f2e65ed3b07acbdffcff01cbe7e8612894504f636c71a478c66360871ba75927",
+    "experiments/short-decision-sharing/executors.py": "1b3fb45371d16e08bf3390aa144f2531447a5d1d8a24c27abc2d421b72f5b6c9",
+    "src/jevserve/benchmark.py": "93bc08b0973fe151c160f0e61e24d8d197d9caaea2fd923fa2d2a9ad7ebdd3a0",
+    "src/jevserve/configs/benchmark.json": "8e0c14747bc6aa2a46d63a2b42022da7011a21109137a122d7f161f4f439e7d5",
+    "src/jevserve/gpu_validate.py": "59d242644448ad4bdc9b875ac4f25539d9076f645b124766126fd57fdde169a1",
+    "src/jevserve/jevsched/__init__.py": "725fbc7f4170f451b0cc6f6fd1cd17509f0c140efe8d2ffeff0400de4abcff2e",
+    "src/jevserve/jevsched/audit.py": "89e1eaaaf9edc321b095f1839f29114e9e010db952e7e2438d0a3dde663b535b",
+    "src/jevserve/jevsched/backend.py": "95244760dfa557c548a2ddc5b6a858609fc37f4e3145d78f26814f79a0eb733a",
+    "src/jevserve/jevsched/benchmarking.py": "516672aeb504ad8d61f12f26cc5babb7e99327460f7d762d0bc7c6c38300b75f",
+    "src/jevserve/jevsched/history.py": "03b49aff6882bfc734e32b720d408dcb17cc113adaa42f0dcbe5fa09169f35fe",
+    "src/jevserve/jevsched/policy.py": "3885e1b7e929b1e190cde0b37c0399263cff856ac4a6e52938aee95c7bd80fd2",
+    "src/jevserve/jevsched/replay.py": "704c99585d2527ad18285ed42dd1d862aefcd2491faa9e16c00efa28dea1238e",
+    "src/jevserve/jevsched/scheduler.py": "caa47a0ab6c9305119bfa1c668936a55fdcb3934b7a7432ad3dbd6bcbcd864fd",
+    "src/jevserve/jevsched/types.py": "6a2ad72db61156e0784f5d87ab12b0420e9ed8c8ccb03c617c01c998da011bfd",
+    "src/jevserve/run.py": "5695fa97ea772d65aa54a966dce73c34cf3fd130d71f42daecf85c6b24460a3b",
+    "src/jevserve/test_audit.py": "2c191494f503137b614027815fa3c39c6768e0a43a702d04567123269d29598a",
+    "src/jevserve/test_benchmark.py": "e2bc3326c511c21e797c0c38cef7b17bcef40157791e0c523f481bbea1319ba2",
+    "src/jevserve/test_forward.py": "9ccd74d05f6f0bb614e61d9e300969154e0c12f51a7b9b5e6071cb28a83d2044",
+    "src/jevserve/test_scheduler.py": "bd7017ced3826fc9e1f4b8b1731985400918c83581a88dad75be495df6e9ffbe",
+    "src/jevserve/verify.py": "ed5b709b058f9f1ed00e4f2ce334cfbbda3ee2aec1700383d311f7886805159b"
+  },
+  "gpu_uuid": "de37ed87-9e7c-4a67-dadc-e94aa13ec13c",
+  "conditions": [
+    {
+      "id": "long/generous/sjf",
+      "workload": "long",
+      "budget": "generous",
+      "policy": "sjf",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "accepted",
+      "audit": {
+        "status": "accepted",
+        "workload_sha256": "2760144a2514f94c67040296e61c872f4f215da836c5306494e9933e13020a20",
+        "run_sha256": "ec3679c17058b9edd250258ca4219a58373f1765e79db347157cf00cf1925ac6",
+        "summary_sha256": "301315a0a828a9d6c3091c4e17d54051e5228447435bd9a02a4e227cec25a8ef",
+        "reference_summary_sha256": "725f009b9329f369a77b3a4479a0679e2eb7e0bd339092e1652b0e0d5e77ed56",
+        "replays": {
+          "replay-000.json": {
+            "status": "accepted",
+            "requests_audited": 100,
+            "max_probability_error": 1.6689300537109375e-06,
+            "decoded_disagreements": 0
+          },
+          "replay-001.json": {
+            "status": "accepted",
+            "requests_audited": 100,
+            "max_probability_error": 1.6689300537109375e-06,
+            "decoded_disagreements": 0
+          },
+          "replay-002.json": {
+            "status": "accepted",
+            "requests_audited": 100,
+            "max_probability_error": 1.6689300537109375e-06,
+            "decoded_disagreements": 0
+          },
+          "replay-003.json": {
+            "status": "accepted",
+            "requests_audited": 100,
+            "max_probability_error": 1.6689300537109375e-06,
+            "decoded_disagreements": 0
+          },
+          "replay-004.json": {
+            "status": "accepted",
+            "requests_audited": 100,
+            "max_probability_error": 1.6689300537109375e-06,
+            "decoded_disagreements": 0
+          }
+        }
+      },
+      "metrics": {
+        "throughput_rps": 0.3863376833691299,
+        "makespan_seconds": 258.84091639192775,
+        "overall": {
+          "requests": 100,
+          "labeled_requests": 100,
+          "accuracy": 0.4,
+          "latency_seconds": {
+            "p50": 2.650292311795056,
+            "p95": 131.73798968084157,
+            "max": 235.75366687169299
+          },
+          "queue_wait_seconds": {
+            "p50": 0.025751421693712473,
+            "p95": 129.36714273272082,
+            "max": 227.67815124383196
+          },
+          "trajectory_completion_seconds": {
+            "p50": 76.24858413217589,
+            "p95": 207.0970670580864,
+            "max": 259.1346656465903
+          }
+        },
+        "by_cohort": {
+          "long": {
+            "requests": 100,
+            "labeled_requests": 100,
+            "accuracy": 0.4,
+            "latency_seconds": {
+              "p50": 2.650292311795056,
+              "p95": 131.73798968084157,
+              "max": 235.75366687169299
+            },
+            "queue_wait_seconds": {
+              "p50": 0.025751421693712473,
+              "p95": 129.36714273272082,
+              "max": 227.67815124383196
+            },
+            "trajectory_completion_seconds": {
+              "p50": 76.24858413217589,
+              "p95": 207.0970670580864,
+              "max": 259.1346656465903
+            }
+          }
+        },
+        "by_source": {
+          "nvidia/Nemotron-SFT-Agentic-v2": {
+            "requests": 52,
+            "labeled_requests": 52,
+            "accuracy": 0.23076923076923078,
+            "latency_seconds": {
+              "p50": 3.4580852990038693,
+              "p95": 185.50464375922456,
+              "max": 235.75366687169299
+            },
+            "queue_wait_seconds": {
+              "p50": 0.027503621764481068,
+              "p95": 179.9123738980852,
+              "max": 227.67815124383196
+            },
+            "trajectory_completion_seconds": {
+              "p50": 81.43084150599316,
+              "p95": 248.72887954860926,
+              "max": 259.1346656465903
+            }
+          },
+          "nvidia/Open-SWE-Traces": {
+            "requests": 48,
+            "labeled_requests": 48,
+            "accuracy": 0.5833333333333334,
+            "latency_seconds": {
+              "p50": 1.716789095196873,
+              "p95": 102.7986541907303,
+              "max": 141.36347705265507
+            },
+            "queue_wait_seconds": {
+              "p50": 0.021022662054747343,
+              "p95": 100.44568405579776,
+              "max": 138.9946581418626
+            },
+            "trajectory_completion_seconds": {
+              "p50": 68.9012089530006,
+              "p95": 146.20491846185178,
+              "max": 146.6896689166315
+            }
+          }
+        },
+        "historical_tokens_reused": 491644,
+        "potential_historical_tokens": 498465,
+        "historical_tokens_lost": 6821,
+        "historical_reuse_fraction": 0.986315990089575,
+        "computed_tokens": 363965,
+        "evictions": 1,
+        "dispatch_overhead_seconds": 0.04977829288691282,
+        "waiting_protection_dispatches": 0,
+        "peak_allocated_bytes": 13423596032,
+        "peak_reserved_bytes": 20262682624,
+        "by_phase": {
+          "cold": {
+            "p50": 72.17634782288224,
+            "p95": 194.7833873881027,
+            "max": 235.75366687169299
+          },
+          "followup": {
+            "p50": 1.7387972571887076,
+            "p95": 8.063995155040175,
+            "max": 82.50527564017102
+          }
+        }
+      },
+      "paired_samples": [
+        {
+          "seed": 0,
+          "metrics": {
+            "throughput_rps": 0.3870686641151062,
+            "makespan_seconds": 258.35209426889196,
+            "overall": {
+              "requests": 100,
+              "labeled_requests": 100,
+              "accuracy": 0.4,
+              "latency_seconds": {
+                "p50": 2.9164063869975507,
+                "p95": 115.01559283584356,
+                "max": 225.41277307923883
+              },
+              "queue_wait_seconds": {
+                "p50": 0.02611730992794037,
+                "p95": 111.15237530879676,
+                "max": 217.3525670072995
+              },
+              "trajectory_completion_seconds": {
+                "p50": 74.66900942800567,
+                "p95": 227.08387750387192,
+                "max": 248.62002782616764
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 2.9164063869975507,
+                  "p95": 115.01559283584356,
+                  "max": 225.41277307923883
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.02611730992794037,
+                  "p95": 111.15237530879676,
+                  "max": 217.3525670072995
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 74.66900942800567,
+                  "p95": 227.08387750387192,
+                  "max": 248.62002782616764
+                }
+              }
+            },
+            "by_source": {
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 3.4477266152389348,
+                  "p95": 194.38916002074257,
+                  "max": 225.41277307923883
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.026556487195193768,
+                  "p95": 189.51291589718312,
+                  "max": 217.3525670072995
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 123.9439853047952,
+                  "p95": 248.62002782616764,
+                  "max": 248.62002782616764
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 1.7482998948544264,
+                  "p95": 75.28967527206987,
+                  "max": 100.00843527400866
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.02083592116832733,
+                  "p95": 72.94681603182107,
+                  "max": 97.1027151029557
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 36.80460977880284,
+                  "p95": 146.20491846185178,
+                  "max": 146.20491846185178
+                }
+              }
+            },
+            "historical_tokens_reused": 492608,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 5857,
+            "historical_reuse_fraction": 0.9882499272767395,
+            "computed_tokens": 363001,
+            "evictions": 1,
+            "dispatch_overhead_seconds": 0.0468984586186707,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 12433520640,
+            "peak_reserved_bytes": 20262682624,
+            "by_phase": {
+              "cold": {
+                "p50": 72.17634782288224,
+                "p95": 212.3305732361041,
+                "max": 225.41277307923883
+              },
+              "followup": {
+                "p50": 1.8623829809948802,
+                "p95": 8.014477925840765,
+                "max": 40.39636854408309
+              }
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "metrics": {
+            "throughput_rps": 0.38753550660089764,
+            "makespan_seconds": 258.0408718599938,
+            "overall": {
+              "requests": 100,
+              "labeled_requests": 100,
+              "accuracy": 0.4,
+              "latency_seconds": {
+                "p50": 2.90680225007236,
+                "p95": 131.73798968084157,
+                "max": 225.4723992506042
+              },
+              "queue_wait_seconds": {
+                "p50": 0.02593058068305254,
+                "p95": 129.36714273272082,
+                "max": 217.38386706076562
+              },
+              "trajectory_completion_seconds": {
+                "p50": 72.03870344161987,
+                "p95": 206.34952791500837,
+                "max": 248.72887954860926
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 2.90680225007236,
+                  "p95": 131.73798968084157,
+                  "max": 225.4723992506042
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.02593058068305254,
+                  "p95": 129.36714273272082,
+                  "max": 217.38386706076562
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 72.03870344161987,
+                  "p95": 206.34952791500837,
+                  "max": 248.72887954860926
+                }
+              }
+            },
+            "by_source": {
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 3.659915845375508,
+                  "p95": 173.39580569509417,
+                  "max": 225.4723992506042
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.028767440002411604,
+                  "p95": 169.24287846591324,
+                  "max": 217.38386706076562
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 72.03870344161987,
+                  "p95": 248.72887954860926,
+                  "max": 248.72887954860926
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 1.6867058370262384,
+                  "p95": 109.83492067782208,
+                  "max": 131.73798968084157
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.021022662054747343,
+                  "p95": 107.47980162501335,
+                  "max": 129.36714273272082
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 68.9012089530006,
+                  "p95": 137.09252373082563,
+                  "max": 137.09252373082563
+                }
+              }
+            },
+            "historical_tokens_reused": 491694,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 6771,
+            "historical_reuse_fraction": 0.9864162980349673,
+            "computed_tokens": 363915,
+            "evictions": 1,
+            "dispatch_overhead_seconds": 0.05282515147700906,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 12496229376,
+            "peak_reserved_bytes": 20262682624,
+            "by_phase": {
+              "cold": {
+                "p50": 63.86741893412545,
+                "p95": 194.0363922896795,
+                "max": 225.4723992506042
+              },
+              "followup": {
+                "p50": 1.7387972571887076,
+                "p95": 8.010589256882668,
+                "max": 75.45719953207299
+              }
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "metrics": {
+            "throughput_rps": 0.386252276160283,
+            "makespan_seconds": 258.8981506959535,
+            "overall": {
+              "requests": 100,
+              "labeled_requests": 100,
+              "accuracy": 0.4,
+              "latency_seconds": {
+                "p50": 2.3846110138110816,
+                "p95": 149.26102724811062,
+                "max": 235.51725522382185
+              },
+              "queue_wait_seconds": {
+                "p50": 0.023938739206641912,
+                "p95": 143.66650540707633,
+                "max": 227.44265663810074
+              },
+              "trajectory_completion_seconds": {
+                "p50": 76.24858413217589,
+                "p95": 207.0970670580864,
+                "max": 258.8977810940705
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 2.3846110138110816,
+                  "p95": 149.26102724811062,
+                  "max": 235.51725522382185
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.023938739206641912,
+                  "p95": 143.66650540707633,
+                  "max": 227.44265663810074
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 76.24858413217589,
+                  "p95": 207.0970670580864,
+                  "max": 258.8977810940705
+                }
+              }
+            },
+            "by_source": {
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 3.4580852990038693,
+                  "p95": 179.22607892984524,
+                  "max": 235.51725522382185
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.027503621764481068,
+                  "p95": 175.01679456513375,
+                  "max": 227.44265663810074
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 125.61585993692279,
+                  "p95": 258.8977810940705,
+                  "max": 258.8977810940705
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 1.7187594650313258,
+                  "p95": 72.99493241216987,
+                  "max": 128.68421446485445
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.021115022245794535,
+                  "p95": 70.66987077705562,
+                  "max": 125.61656937981024
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 31.435392680112273,
+                  "p95": 146.52457325579599,
+                  "max": 146.52457325579599
+                }
+              }
+            },
+            "historical_tokens_reused": 491644,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 6821,
+            "historical_reuse_fraction": 0.986315990089575,
+            "computed_tokens": 363965,
+            "evictions": 1,
+            "dispatch_overhead_seconds": 0.04977829288691282,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 12399271936,
+            "peak_reserved_bytes": 20262682624,
+            "by_phase": {
+              "cold": {
+                "p50": 56.44501170888543,
+                "p95": 194.7833873881027,
+                "max": 235.51725522382185
+              },
+              "followup": {
+                "p50": 1.7500836281105876,
+                "p95": 8.067749048117548,
+                "max": 82.50527564017102
+              }
+            }
+          }
+        },
+        {
+          "seed": 3,
+          "metrics": {
+            "throughput_rps": 0.3863376833691299,
+            "makespan_seconds": 258.84091639192775,
+            "overall": {
+              "requests": 100,
+              "labeled_requests": 100,
+              "accuracy": 0.4,
+              "latency_seconds": {
+                "p50": 2.650292311795056,
+                "p95": 132.31822088500485,
+                "max": 205.3829822014086
+              },
+              "queue_wait_seconds": {
+                "p50": 0.024535799864679575,
+                "p95": 129.9469729149714,
+                "max": 197.68334958190098
+              },
+              "trajectory_completion_seconds": {
+                "p50": 84.55858609080315,
+                "p95": 218.03631997620687,
+                "max": 228.75615424802527
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 2.650292311795056,
+                  "p95": 132.31822088500485,
+                  "max": 205.3829822014086
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.024535799864679575,
+                  "p95": 129.9469729149714,
+                  "max": 197.68334958190098
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 84.55858609080315,
+                  "p95": 218.03631997620687,
+                  "max": 228.75615424802527
+                }
+              }
+            },
+            "by_source": {
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 3.4609628948383033,
+                  "p95": 189.5808914960362,
+                  "max": 205.3829822014086
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.02632517507299781,
+                  "p95": 184.67927162488922,
+                  "max": 197.68334958190098
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 72.2341056028381,
+                  "p95": 228.75615424802527,
+                  "max": 228.75615424802527
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 1.716789095196873,
+                  "p95": 102.7986541907303,
+                  "max": 132.31822088500485
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.02073244284838438,
+                  "p95": 100.44568405579776,
+                  "max": 129.9469729149714
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 84.55858609080315,
+                  "p95": 137.6566664245911,
+                  "max": 137.6566664245911
+                }
+              }
+            },
+            "historical_tokens_reused": 491474,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 6991,
+            "historical_reuse_fraction": 0.985974943075241,
+            "computed_tokens": 364135,
+            "evictions": 1,
+            "dispatch_overhead_seconds": 0.05207956163212657,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 12206609408,
+            "peak_reserved_bytes": 20262682624,
+            "by_phase": {
+              "cold": {
+                "p50": 77.20153914578259,
+                "p95": 203.2616786500439,
+                "max": 205.3829822014086
+              },
+              "followup": {
+                "p50": 1.735098151024431,
+                "p95": 8.063995155040175,
+                "max": 75.84117780532688
+              }
+            }
+          }
+        },
+        {
+          "seed": 4,
+          "metrics": {
+            "throughput_rps": 0.38589915111267153,
+            "makespan_seconds": 259.1350608356297,
+            "overall": {
+              "requests": 100,
+              "labeled_requests": 100,
+              "accuracy": 0.4,
+              "latency_seconds": {
+                "p50": 2.1180887538939714,
+                "p95": 123.74835310131311,
+                "max": 235.75366687169299
+              },
+              "queue_wait_seconds": {
+                "p50": 0.025751421693712473,
+                "p95": 119.6040910310112,
+                "max": 227.67815124383196
+              },
+              "trajectory_completion_seconds": {
+                "p50": 88.51514782104641,
+                "p95": 202.1370162917301,
+                "max": 259.1346656465903
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 2.1180887538939714,
+                  "p95": 123.74835310131311,
+                  "max": 235.75366687169299
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.025751421693712473,
+                  "p95": 119.6040910310112,
+                  "max": 227.67815124383196
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 88.51514782104641,
+                  "p95": 202.1370162917301,
+                  "max": 259.1346656465903
+                }
+              }
+            },
+            "by_source": {
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 3.4444615808315575,
+                  "p95": 185.50464375922456,
+                  "max": 235.75366687169299
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.02775253029540181,
+                  "p95": 179.9123738980852,
+                  "max": 227.67815124383196
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 81.43084150599316,
+                  "p95": 259.1346656465903,
+                  "max": 259.1346656465903
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 1.7036363948136568,
+                  "p95": 104.8104202710092,
+                  "max": 141.36347705265507
+                },
+                "queue_wait_seconds": {
+                  "p50": 0.021259023807942867,
+                  "p95": 102.45164568396285,
+                  "max": 138.9946581418626
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 88.51514782104641,
+                  "p95": 146.6896689166315,
+                  "max": 146.6896689166315
+                }
+              }
+            },
+            "historical_tokens_reused": 486795,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 11670,
+            "historical_reuse_fraction": 0.9765881255454244,
+            "computed_tokens": 368814,
+            "evictions": 2,
+            "dispatch_overhead_seconds": 0.04279577638953924,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 13423596032,
+            "peak_reserved_bytes": 20262682624,
+            "by_phase": {
+              "cold": {
+                "p50": 83.64112052088603,
+                "p95": 189.75301470188424,
+                "max": 235.75366687169299
+              },
+              "followup": {
+                "p50": 1.7345585240982473,
+                "p95": 8.3187566078268,
+                "max": 25.477321018930525
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed/moderate/fifo",
+      "workload": "mixed",
+      "budget": "moderate",
+      "policy": "fifo",
+      "experiments": [
+        "policy-comparison",
+        "cache-pressure"
+      ],
+      "status": "accepted",
+      "audit": {
+        "status": "accepted",
+        "workload_sha256": "cffb784e702a0b86f91e026c69255221edb835fc36eceba2fb4d588ffae27d11",
+        "run_sha256": "32309e5a371e7c3a1023c714c2dfac2fe032c650361fc2243db5904566c08582",
+        "summary_sha256": "30f6cb073930759c59087cefeda6614f6ab8cdaf4d22ef84b6ff460fe04cb53d",
+        "reference_summary_sha256": "2bdca41bb285803a61005abc35f232e13392ce10f50f4447b49fc0dc6ecc1c6a",
+        "replays": {
+          "replay-000.json": {
+            "status": "accepted",
+            "requests_audited": 228,
+            "max_probability_error": 1.8775463104248047e-06,
+            "decoded_disagreements": 0
+          },
+          "replay-001.json": {
+            "status": "accepted",
+            "requests_audited": 228,
+            "max_probability_error": 1.8775463104248047e-06,
+            "decoded_disagreements": 0
+          },
+          "replay-002.json": {
+            "status": "accepted",
+            "requests_audited": 228,
+            "max_probability_error": 1.8775463104248047e-06,
+            "decoded_disagreements": 0
+          },
+          "replay-003.json": {
+            "status": "accepted",
+            "requests_audited": 228,
+            "max_probability_error": 1.8775463104248047e-06,
+            "decoded_disagreements": 0
+          },
+          "replay-004.json": {
+            "status": "accepted",
+            "requests_audited": 228,
+            "max_probability_error": 1.8775463104248047e-06,
+            "decoded_disagreements": 0
+          }
+        }
+      },
+      "metrics": {
+        "throughput_rps": 0.6996978838146791,
+        "makespan_seconds": 325.85492292325944,
+        "overall": {
+          "requests": 228,
+          "labeled_requests": 228,
+          "accuracy": 0.43859649122807015,
+          "latency_seconds": {
+            "p50": 21.598481005989015,
+            "p95": 28.87685832893476,
+            "max": 42.559254474937916
+          },
+          "queue_wait_seconds": {
+            "p50": 19.79271623585373,
+            "p95": 27.14591529686004,
+            "max": 42.50952318217605
+          },
+          "trajectory_completion_seconds": {
+            "p50": 23.130900700110942,
+            "p95": 96.28927191114053,
+            "max": 149.90791704691947
+          }
+        },
+        "by_cohort": {
+          "long": {
+            "requests": 100,
+            "labeled_requests": 100,
+            "accuracy": 0.4,
+            "latency_seconds": {
+              "p50": 23.07489919476211,
+              "p95": 28.989571999758482,
+              "max": 42.559254474937916
+            },
+            "queue_wait_seconds": {
+              "p50": 19.3689781781286,
+              "p95": 26.272757523693144,
+              "max": 40.579805351793766
+            },
+            "trajectory_completion_seconds": {
+              "p50": 89.04364078585058,
+              "p95": 104.75810916908085,
+              "max": 149.90791704691947
+            }
+          },
+          "short": {
+            "requests": 128,
+            "labeled_requests": 128,
+            "accuracy": 0.46875,
+            "latency_seconds": {
+              "p50": 20.93737469986081,
+              "p95": 28.73301419010386,
+              "max": 42.559218406211585
+            },
+            "queue_wait_seconds": {
+              "p50": 20.888712628744543,
+              "p95": 28.68269389308989,
+              "max": 42.50952318217605
+            },
+            "trajectory_completion_seconds": {
+              "p50": 20.93737469986081,
+              "p95": 28.73301419010386,
+              "max": 42.559218406211585
+            }
+          }
+        },
+        "by_source": {
+          "arc-easy": {
+            "requests": 64,
+            "labeled_requests": 64,
+            "accuracy": 0.25,
+            "latency_seconds": {
+              "p50": 18.893069753888994,
+              "p95": 27.664869776926935,
+              "max": 42.22018011612818
+            },
+            "queue_wait_seconds": {
+              "p50": 18.84323842683807,
+              "p95": 27.615179957821965,
+              "max": 42.17002844111994
+            },
+            "trajectory_completion_seconds": {
+              "p50": 18.893069753888994,
+              "p95": 27.664869776926935,
+              "max": 42.22018011612818
+            }
+          },
+          "boolq": {
+            "requests": 64,
+            "labeled_requests": 64,
+            "accuracy": 0.6875,
+            "latency_seconds": {
+              "p50": 20.78756075631827,
+              "p95": 28.87685832893476,
+              "max": 42.559218406211585
+            },
+            "queue_wait_seconds": {
+              "p50": 20.738338218070567,
+              "p95": 28.821432780940086,
+              "max": 42.50952318217605
+            },
+            "trajectory_completion_seconds": {
+              "p50": 20.78756075631827,
+              "p95": 28.87685832893476,
+              "max": 42.559218406211585
+            }
+          },
+          "nvidia/Nemotron-SFT-Agentic-v2": {
+            "requests": 52,
+            "labeled_requests": 52,
+            "accuracy": 0.23076923076923078,
+            "latency_seconds": {
+              "p50": 23.35591454990208,
+              "p95": 29.470867209136486,
+              "max": 42.51205565361306
+            },
+            "queue_wait_seconds": {
+              "p50": 18.65889347391203,
+              "p95": 26.81807708181441,
+              "max": 40.579805351793766
+            },
+            "trajectory_completion_seconds": {
+              "p50": 92.87470413465053,
+              "p95": 107.60224377922714,
+              "max": 149.90791704691947
+            }
+          },
+          "nvidia/Open-SWE-Traces": {
+            "requests": 48,
+            "labeled_requests": 48,
+            "accuracy": 0.5833333333333334,
+            "latency_seconds": {
+              "p50": 22.915561627130955,
+              "p95": 28.613074954599142,
+              "max": 42.559254474937916
+            },
+            "queue_wait_seconds": {
+              "p50": 20.47112912684679,
+              "p95": 26.16679268889129,
+              "max": 40.319560441188514
+            },
+            "trajectory_completion_seconds": {
+              "p50": 87.0518916551955,
+              "p95": 103.11516412906349,
+              "max": 149.1453391611576
+            }
+          }
+        },
+        "historical_tokens_reused": 7389,
+        "potential_historical_tokens": 498465,
+        "historical_tokens_lost": 491076,
+        "historical_reuse_fraction": 0.014823508170082152,
+        "computed_tokens": 864302,
+        "evictions": 74,
+        "dispatch_overhead_seconds": 0.10629841079935431,
+        "waiting_protection_dispatches": 0,
+        "peak_allocated_bytes": 11069808640,
+        "peak_reserved_bytes": 19432210432,
+        "by_phase": {
+          "cold": {
+            "p50": 20.37014026613906,
+            "p95": 28.87685832893476,
+            "max": 42.559218406211585
+          },
+          "followup": {
+            "p50": 23.603425069712102,
+            "p95": 29.281143200118095,
+            "max": 42.559254474937916
+          }
+        }
+      },
+      "paired_samples": [
+        {
+          "seed": 0,
+          "metrics": {
+            "throughput_rps": 0.698518382326554,
+            "makespan_seconds": 326.405153777916,
+            "overall": {
+              "requests": 228,
+              "labeled_requests": 228,
+              "accuracy": 0.43859649122807015,
+              "latency_seconds": {
+                "p50": 22.49489027680829,
+                "p95": 28.87685832893476,
+                "max": 30.874823281075805
+              },
+              "queue_wait_seconds": {
+                "p50": 20.67821283917874,
+                "p95": 27.07757497066632,
+                "max": 29.400702882092446
+              },
+              "trajectory_completion_seconds": {
+                "p50": 23.00733813410625,
+                "p95": 93.48446350870654,
+                "max": 107.24754862999544
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 23.007953132037073,
+                  "p95": 28.980313275009394,
+                  "max": 30.874823281075805
+                },
+                "queue_wait_seconds": {
+                  "p50": 19.3689781781286,
+                  "p95": 26.272757523693144,
+                  "max": 27.058399870991707
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 89.04364078585058,
+                  "p95": 104.75810916908085,
+                  "max": 107.24754862999544
+                }
+              },
+              "short": {
+                "requests": 128,
+                "labeled_requests": 128,
+                "accuracy": 0.46875,
+                "latency_seconds": {
+                  "p50": 20.93737469986081,
+                  "p95": 28.570273869205266,
+                  "max": 29.450349962338805
+                },
+                "queue_wait_seconds": {
+                  "p50": 20.888712628744543,
+                  "p95": 28.520761594176292,
+                  "max": 29.400702882092446
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 20.93737469986081,
+                  "p95": 28.570273869205266,
+                  "max": 29.450349962338805
+                }
+              }
+            },
+            "by_source": {
+              "arc-easy": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.25,
+                "latency_seconds": {
+                  "p50": 21.05996328406036,
+                  "p95": 27.664869776926935,
+                  "max": 29.44998645922169
+                },
+                "queue_wait_seconds": {
+                  "p50": 21.01062807114795,
+                  "p95": 27.615179957821965,
+                  "max": 29.399691983126104
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 21.05996328406036,
+                  "p95": 27.664869776926935,
+                  "max": 29.44998645922169
+                }
+              },
+              "boolq": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.6875,
+                "latency_seconds": {
+                  "p50": 20.78756075631827,
+                  "p95": 28.87685832893476,
+                  "max": 29.450349962338805
+                },
+                "queue_wait_seconds": {
+                  "p50": 20.738338218070567,
+                  "p95": 28.817970384843647,
+                  "max": 29.400702882092446
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 20.78756075631827,
+                  "p95": 28.87685832893476,
+                  "max": 29.450349962338805
+                }
+              },
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 23.485455146990716,
+                  "p95": 29.470867209136486,
+                  "max": 30.874823281075805
+                },
+                "queue_wait_seconds": {
+                  "p50": 18.65889347391203,
+                  "p95": 26.81807708181441,
+                  "max": 27.058399870991707
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 90.61606422206387,
+                  "p95": 107.24754862999544,
+                  "max": 107.24754862999544
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 22.915561627130955,
+                  "p95": 28.348433475010097,
+                  "max": 28.980313275009394
+                },
+                "queue_wait_seconds": {
+                  "p50": 20.47112912684679,
+                  "p95": 26.16679268889129,
+                  "max": 26.438938479870558
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 87.0518916551955,
+                  "p95": 103.11516412906349,
+                  "max": 103.11516412906349
+                }
+              }
+            },
+            "historical_tokens_reused": 7337,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 491128,
+            "historical_reuse_fraction": 0.014719187906874103,
+            "computed_tokens": 864354,
+            "evictions": 74,
+            "dispatch_overhead_seconds": 0.10629841079935431,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 10943469568,
+            "peak_reserved_bytes": 19071500288,
+            "by_phase": {
+              "cold": {
+                "p50": 21.05996328406036,
+                "p95": 28.87685832893476,
+                "max": 30.710057062096894
+              },
+              "followup": {
+                "p50": 23.007953132037073,
+                "p95": 29.173001516144723,
+                "max": 30.874823281075805
+              }
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "metrics": {
+            "throughput_rps": 0.700843116522736,
+            "makespan_seconds": 325.322450381238,
+            "overall": {
+              "requests": 228,
+              "labeled_requests": 228,
+              "accuracy": 0.43859649122807015,
+              "latency_seconds": {
+                "p50": 21.19738722918555,
+                "p95": 34.60796673595905,
+                "max": 36.94038476329297
+              },
+              "queue_wait_seconds": {
+                "p50": 19.617331653367728,
+                "p95": 33.869666774291545,
+                "max": 34.839817952830344
+              },
+              "trajectory_completion_seconds": {
+                "p50": 23.130900700110942,
+                "p95": 101.29987002676353,
+                "max": 128.44345290213823
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 24.831739138811827,
+                  "p95": 34.9167536618188,
+                  "max": 36.94038476329297
+                },
+                "queue_wait_seconds": {
+                  "p50": 20.66815996496007,
+                  "p95": 32.28843050915748,
+                  "max": 34.839817952830344
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 93.80023829080164,
+                  "p95": 126.01780506502837,
+                  "max": 128.44345290213823
+                }
+              },
+              "short": {
+                "requests": 128,
+                "labeled_requests": 128,
+                "accuracy": 0.46875,
+                "latency_seconds": {
+                  "p50": 16.852464212104678,
+                  "p95": 34.03290201770142,
+                  "max": 34.88956213509664
+                },
+                "queue_wait_seconds": {
+                  "p50": 16.796495873015374,
+                  "p95": 33.98350052908063,
+                  "max": 34.837942420039326
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 16.852464212104678,
+                  "p95": 34.03290201770142,
+                  "max": 34.88956213509664
+                }
+              }
+            },
+            "by_source": {
+              "arc-easy": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.25,
+                "latency_seconds": {
+                  "p50": 16.781596140004694,
+                  "p95": 34.499011581297964,
+                  "max": 34.88956213509664
+                },
+                "queue_wait_seconds": {
+                  "p50": 16.73215102404356,
+                  "p95": 34.449565899092704,
+                  "max": 34.837942420039326
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 16.781596140004694,
+                  "p95": 34.499011581297964,
+                  "max": 34.88956213509664
+                }
+              },
+              "boolq": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.6875,
+                "latency_seconds": {
+                  "p50": 16.852464212104678,
+                  "p95": 31.67200067732483,
+                  "max": 34.60978428227827
+                },
+                "queue_wait_seconds": {
+                  "p50": 16.796495873015374,
+                  "p95": 31.62273355619982,
+                  "max": 34.56039223307744
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 16.852464212104678,
+                  "p95": 31.67200067732483,
+                  "max": 34.60978428227827
+                }
+              },
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 21.91532655013725,
+                  "p95": 36.37031996296719,
+                  "max": 36.90599690657109
+                },
+                "queue_wait_seconds": {
+                  "p50": 17.947551799938083,
+                  "p95": 33.7975283251144,
+                  "max": 34.839817952830344
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 93.80023829080164,
+                  "p95": 123.48835280910134,
+                  "max": 123.48835280910134
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 25.22241010516882,
+                  "p95": 34.67303406493738,
+                  "max": 36.94038476329297
+                },
+                "queue_wait_seconds": {
+                  "p50": 22.82328655803576,
+                  "p95": 32.28843050915748,
+                  "max": 34.46245477022603
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 92.14813573891297,
+                  "p95": 128.44345290213823,
+                  "max": 128.44345290213823
+                }
+              }
+            },
+            "historical_tokens_reused": 13111,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 485354,
+            "historical_reuse_fraction": 0.026302749440783205,
+            "computed_tokens": 858580,
+            "evictions": 73,
+            "dispatch_overhead_seconds": 0.10583869880065322,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 10918819840,
+            "peak_reserved_bytes": 19243466752,
+            "by_phase": {
+              "cold": {
+                "p50": 19.521144839003682,
+                "p95": 34.499011581297964,
+                "max": 36.589150150772184
+              },
+              "followup": {
+                "p50": 24.996082188095897,
+                "p95": 34.9167536618188,
+                "max": 36.94038476329297
+              }
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "metrics": {
+            "throughput_rps": 0.6996978838146791,
+            "makespan_seconds": 325.85492292325944,
+            "overall": {
+              "requests": 228,
+              "labeled_requests": 228,
+              "accuracy": 0.43859649122807015,
+              "latency_seconds": {
+                "p50": 21.598481005989015,
+                "p95": 27.65852953493595,
+                "max": 30.187990710139275
+              },
+              "queue_wait_seconds": {
+                "p50": 20.196676773950458,
+                "p95": 26.356813635211438,
+                "max": 28.106902305036783
+              },
+              "trajectory_completion_seconds": {
+                "p50": 23.42003285791725,
+                "p95": 91.60719215124846,
+                "max": 101.5723333726637
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 23.07489919476211,
+                  "p95": 27.837104212027043,
+                  "max": 30.187990710139275
+                },
+                "queue_wait_seconds": {
+                  "p50": 18.85077082598582,
+                  "p95": 25.163040788378567,
+                  "max": 27.897432652302086
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 86.74574724026024,
+                  "p95": 101.55963735608384,
+                  "max": 101.5723333726637
+                }
+              },
+              "short": {
+                "requests": 128,
+                "labeled_requests": 128,
+                "accuracy": 0.46875,
+                "latency_seconds": {
+                  "p50": 21.189619469922036,
+                  "p95": 27.640524168033153,
+                  "max": 28.157178707886487
+                },
+                "queue_wait_seconds": {
+                  "p50": 21.140350522007793,
+                  "p95": 27.590849010739475,
+                  "max": 28.106902305036783
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 21.189619469922036,
+                  "p95": 27.640524168033153,
+                  "max": 28.157178707886487
+                }
+              }
+            },
+            "by_source": {
+              "arc-easy": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.25,
+                "latency_seconds": {
+                  "p50": 18.893069753888994,
+                  "p95": 27.641511220950633,
+                  "max": 28.157178707886487
+                },
+                "queue_wait_seconds": {
+                  "p50": 18.84323842683807,
+                  "p95": 27.590849010739475,
+                  "max": 28.106902305036783
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 18.893069753888994,
+                  "p95": 27.641511220950633,
+                  "max": 28.157178707886487
+                }
+              },
+              "boolq": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.6875,
+                "latency_seconds": {
+                  "p50": 23.364879054948688,
+                  "p95": 27.64025136688724,
+                  "max": 27.835840824060142
+                },
+                "queue_wait_seconds": {
+                  "p50": 23.315459166187793,
+                  "p95": 27.590607217047364,
+                  "max": 27.786386854946613
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 23.364879054948688,
+                  "p95": 27.64025136688724,
+                  "max": 27.835840824060142
+                }
+              },
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 23.35591454990208,
+                  "p95": 27.837104212027043,
+                  "max": 28.158619249705225
+                },
+                "queue_wait_seconds": {
+                  "p50": 18.620575285051018,
+                  "p95": 25.047964815050364,
+                  "max": 25.465923703741282
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 85.9946346860379,
+                  "p95": 101.55963735608384,
+                  "max": 101.55963735608384
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 21.806909068021923,
+                  "p95": 28.1752627058886,
+                  "max": 30.187990710139275
+                },
+                "queue_wait_seconds": {
+                  "p50": 19.53293627174571,
+                  "p95": 25.349421569611877,
+                  "max": 27.897432652302086
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 86.74574724026024,
+                  "p95": 101.5723333726637,
+                  "max": 101.5723333726637
+                }
+              }
+            },
+            "historical_tokens_reused": 7337,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 491128,
+            "historical_reuse_fraction": 0.014719187906874103,
+            "computed_tokens": 864354,
+            "evictions": 74,
+            "dispatch_overhead_seconds": 0.10828978940844536,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 10951614464,
+            "peak_reserved_bytes": 19243466752,
+            "by_phase": {
+              "cold": {
+                "p50": 20.37014026613906,
+                "p95": 27.640524168033153,
+                "max": 30.187990710139275
+              },
+              "followup": {
+                "p50": 23.603425069712102,
+                "p95": 27.968832863029093,
+                "max": 28.834058465901762
+              }
+            }
+          }
+        },
+        {
+          "seed": 3,
+          "metrics": {
+            "throughput_rps": 0.7028607877455451,
+            "makespan_seconds": 324.3885616827756,
+            "overall": {
+              "requests": 228,
+              "labeled_requests": 228,
+              "accuracy": 0.43859649122807015,
+              "latency_seconds": {
+                "p50": 20.501497145742178,
+                "p95": 41.537086392287165,
+                "max": 42.559254474937916
+              },
+              "queue_wait_seconds": {
+                "p50": 18.38126759417355,
+                "p95": 39.26246051583439,
+                "max": 42.50952318217605
+              },
+              "trajectory_completion_seconds": {
+                "p50": 15.837249170988798,
+                "p95": 139.74760516081005,
+                "max": 149.90791704691947
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 27.39438920514658,
+                  "p95": 42.27027610177174,
+                  "max": 42.559254474937916
+                },
+                "queue_wait_seconds": {
+                  "p50": 23.431611341889948,
+                  "p95": 39.88228425383568,
+                  "max": 40.579805351793766
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 97.09094538912177,
+                  "p95": 149.1453391611576,
+                  "max": 149.90791704691947
+                }
+              },
+              "short": {
+                "requests": 128,
+                "labeled_requests": 128,
+                "accuracy": 0.46875,
+                "latency_seconds": {
+                  "p50": 12.807374801952392,
+                  "p95": 38.96930579235777,
+                  "max": 42.559218406211585
+                },
+                "queue_wait_seconds": {
+                  "p50": 12.757746182847768,
+                  "p95": 38.91744145704433,
+                  "max": 42.50952318217605
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 12.807374801952392,
+                  "p95": 38.96930579235777,
+                  "max": 42.559218406211585
+                }
+              }
+            },
+            "by_source": {
+              "arc-easy": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.25,
+                "latency_seconds": {
+                  "p50": 12.806751082185656,
+                  "p95": 37.72916861297563,
+                  "max": 42.22018011612818
+                },
+                "queue_wait_seconds": {
+                  "p50": 12.757367881014943,
+                  "p95": 37.67843350907788,
+                  "max": 42.17002844111994
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 12.806751082185656,
+                  "p95": 37.72916861297563,
+                  "max": 42.22018011612818
+                }
+              },
+              "boolq": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.6875,
+                "latency_seconds": {
+                  "p50": 12.808092408813536,
+                  "p95": 38.96930579235777,
+                  "max": 42.559218406211585
+                },
+                "queue_wait_seconds": {
+                  "p50": 12.758285214193165,
+                  "p95": 38.91744145704433,
+                  "max": 42.50952318217605
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 12.808092408813536,
+                  "p95": 38.96930579235777,
+                  "max": 42.559218406211585
+                }
+              },
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 27.06454799696803,
+                  "p95": 39.7490496058017,
+                  "max": 42.51205565361306
+                },
+                "queue_wait_seconds": {
+                  "p50": 22.21852870704606,
+                  "p95": 37.327863103710115,
+                  "max": 40.579805351793766
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 95.25840146001428,
+                  "p95": 149.90791704691947,
+                  "max": 149.90791704691947
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 27.550130056682974,
+                  "p95": 42.32008082792163,
+                  "max": 42.559254474937916
+                },
+                "queue_wait_seconds": {
+                  "p50": 25.14983659097925,
+                  "p95": 40.090765707194805,
+                  "max": 40.319560441188514
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 127.49194201687351,
+                  "p95": 149.1453391611576,
+                  "max": 149.1453391611576
+                }
+              }
+            },
+            "historical_tokens_reused": 20398,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 478067,
+            "historical_reuse_fraction": 0.04092162940226495,
+            "computed_tokens": 851293,
+            "evictions": 72,
+            "dispatch_overhead_seconds": 0.10551336500793695,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 11069808640,
+            "peak_reserved_bytes": 19432210432,
+            "by_phase": {
+              "cold": {
+                "p50": 14.11997876688838,
+                "p95": 39.247992620803416,
+                "max": 42.559218406211585
+              },
+              "followup": {
+                "p50": 27.72616148740053,
+                "p95": 42.359676690772176,
+                "max": 42.559254474937916
+              }
+            }
+          }
+        },
+        {
+          "seed": 4,
+          "metrics": {
+            "throughput_rps": 0.6995368679098084,
+            "makespan_seconds": 325.92992658307776,
+            "overall": {
+              "requests": 228,
+              "labeled_requests": 228,
+              "accuracy": 0.43859649122807015,
+              "latency_seconds": {
+                "p50": 22.010770679917186,
+                "p95": 28.871185342781246,
+                "max": 29.614032361656427
+              },
+              "queue_wait_seconds": {
+                "p50": 19.79271623585373,
+                "p95": 27.14591529686004,
+                "max": 29.521053689997643
+              },
+              "trajectory_completion_seconds": {
+                "p50": 23.30064644664526,
+                "p95": 96.28927191114053,
+                "max": 107.60224377922714
+              }
+            },
+            "by_cohort": {
+              "long": {
+                "requests": 100,
+                "labeled_requests": 100,
+                "accuracy": 0.4,
+                "latency_seconds": {
+                  "p50": 22.037272718269378,
+                  "p95": 28.989571999758482,
+                  "max": 29.614032361656427
+                },
+                "queue_wait_seconds": {
+                  "p50": 18.9589455248788,
+                  "p95": 26.150132924783975,
+                  "max": 27.150542452931404
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 83.9745921860449,
+                  "p95": 103.20283249625936,
+                  "max": 107.60224377922714
+                }
+              },
+              "short": {
+                "requests": 128,
+                "labeled_requests": 128,
+                "accuracy": 0.46875,
+                "latency_seconds": {
+                  "p50": 21.975019237026572,
+                  "p95": 28.73301419010386,
+                  "max": 29.570519054774195
+                },
+                "queue_wait_seconds": {
+                  "p50": 21.925120803061873,
+                  "p95": 28.68269389308989,
+                  "max": 29.521053689997643
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 21.975019237026572,
+                  "p95": 28.73301419010386,
+                  "max": 29.570519054774195
+                }
+              }
+            },
+            "by_source": {
+              "arc-easy": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.25,
+                "latency_seconds": {
+                  "p50": 21.314971572719514,
+                  "p95": 27.196255974005908,
+                  "max": 29.356375883799046
+                },
+                "queue_wait_seconds": {
+                  "p50": 21.26524941669777,
+                  "p95": 27.146255610976368,
+                  "max": 29.30657038697973
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 21.314971572719514,
+                  "p95": 27.196255974005908,
+                  "max": 29.356375883799046
+                }
+              },
+              "boolq": {
+                "requests": 64,
+                "labeled_requests": 64,
+                "accuracy": 0.6875,
+                "latency_seconds": {
+                  "p50": 22.20149375591427,
+                  "p95": 28.871185342781246,
+                  "max": 29.570519054774195
+                },
+                "queue_wait_seconds": {
+                  "p50": 22.151403344701976,
+                  "p95": 28.821432780940086,
+                  "max": 29.521053689997643
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 22.20149375591427,
+                  "p95": 28.871185342781246,
+                  "max": 29.570519054774195
+                }
+              },
+              "nvidia/Nemotron-SFT-Agentic-v2": {
+                "requests": 52,
+                "labeled_requests": 52,
+                "accuracy": 0.23076923076923078,
+                "latency_seconds": {
+                  "p50": 22.288580674678087,
+                  "p95": 29.281143200118095,
+                  "max": 29.569363563787192
+                },
+                "queue_wait_seconds": {
+                  "p50": 18.824341573752463,
+                  "p95": 26.198277397081256,
+                  "max": 26.71105353999883
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 92.87470413465053,
+                  "p95": 107.60224377922714,
+                  "max": 107.60224377922714
+                }
+              },
+              "nvidia/Open-SWE-Traces": {
+                "requests": 48,
+                "labeled_requests": 48,
+                "accuracy": 0.5833333333333334,
+                "latency_seconds": {
+                  "p50": 21.341276042629033,
+                  "p95": 28.613074954599142,
+                  "max": 29.614032361656427
+                },
+                "queue_wait_seconds": {
+                  "p50": 18.9589455248788,
+                  "p95": 26.150132924783975,
+                  "max": 27.150542452931404
+                },
+                "trajectory_completion_seconds": {
+                  "p50": 79.21821865299717,
+                  "p95": 101.27849353896454,
+                  "max": 101.27849353896454
+                }
+              }
+            },
+            "historical_tokens_reused": 7389,
+            "potential_historical_tokens": 498465,
+            "historical_tokens_lost": 491076,
+            "historical_reuse_fraction": 0.014823508170082152,
+            "computed_tokens": 864302,
+            "evictions": 74,
+            "dispatch_overhead_seconds": 0.1092488281428814,
+            "waiting_protection_dispatches": 0,
+            "peak_allocated_bytes": 11062337536,
+            "peak_reserved_bytes": 19432210432,
+            "by_phase": {
+              "cold": {
+                "p50": 21.975019237026572,
+                "p95": 28.49211402889341,
+                "max": 29.570519054774195
+              },
+              "followup": {
+                "p50": 22.068335082847625,
+                "p95": 29.281143200118095,
+                "max": 29.614032361656427
+              }
+            }
+          }
+        }
+      ],
+      "vs_fifo": {
+        "median_paired_ratios": {
+          "throughput_ratio": 1.0,
+          "p95_latency_ratio": 1.0
+        },
+        "ratios_by_seed": [
+          {
+            "throughput_ratio": 1.0,
+            "p95_latency_ratio": 1.0
+          },
+          {
+            "throughput_ratio": 1.0,
+            "p95_latency_ratio": 1.0
+          },
+          {
+            "throughput_ratio": 1.0,
+            "p95_latency_ratio": 1.0
+          },
+          {
+            "throughput_ratio": 1.0,
+            "p95_latency_ratio": 1.0
+          },
+          {
+            "throughput_ratio": 1.0,
+            "p95_latency_ratio": 1.0
+          }
+        ],
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "mixed/generous/cache-first",
+      "workload": "mixed",
+      "budget": "generous",
+      "policy": "cache-first",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/tight/adaptive",
+      "workload": "mixed",
+      "budget": "tight",
+      "policy": "adaptive",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/tight/adaptive",
+      "workload": "long",
+      "budget": "tight",
+      "policy": "adaptive",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/generous/sjf",
+      "workload": "mixed",
+      "budget": "generous",
+      "policy": "sjf",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/tight/fifo",
+      "workload": "long",
+      "budget": "tight",
+      "policy": "fifo",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/moderate/adaptive",
+      "workload": "long",
+      "budget": "moderate",
+      "policy": "adaptive",
+      "experiments": [
+        "policy-comparison",
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/moderate/sjf",
+      "workload": "mixed",
+      "budget": "moderate",
+      "policy": "sjf",
+      "experiments": [
+        "policy-comparison",
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/moderate/sjf",
+      "workload": "long",
+      "budget": "moderate",
+      "policy": "sjf",
+      "experiments": [
+        "policy-comparison",
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/moderate/fifo",
+      "workload": "long",
+      "budget": "moderate",
+      "policy": "fifo",
+      "experiments": [
+        "policy-comparison",
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/tight/sjf",
+      "workload": "mixed",
+      "budget": "tight",
+      "policy": "sjf",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "short/moderate/adaptive",
+      "workload": "short",
+      "budget": "moderate",
+      "policy": "adaptive",
+      "experiments": [
+        "policy-comparison"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/tight/cache-first",
+      "workload": "mixed",
+      "budget": "tight",
+      "policy": "cache-first",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/tight/fifo",
+      "workload": "mixed",
+      "budget": "tight",
+      "policy": "fifo",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/generous/adaptive",
+      "workload": "long",
+      "budget": "generous",
+      "policy": "adaptive",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "short/moderate/sjf",
+      "workload": "short",
+      "budget": "moderate",
+      "policy": "sjf",
+      "experiments": [
+        "policy-comparison"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/generous/adaptive",
+      "workload": "mixed",
+      "budget": "generous",
+      "policy": "adaptive",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/tight/sjf",
+      "workload": "long",
+      "budget": "tight",
+      "policy": "sjf",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/moderate/adaptive",
+      "workload": "mixed",
+      "budget": "moderate",
+      "policy": "adaptive",
+      "experiments": [
+        "policy-comparison",
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/generous/fifo",
+      "workload": "mixed",
+      "budget": "generous",
+      "policy": "fifo",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/generous/fifo",
+      "workload": "long",
+      "budget": "generous",
+      "policy": "fifo",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "short/moderate/cache-first",
+      "workload": "short",
+      "budget": "moderate",
+      "policy": "cache-first",
+      "experiments": [
+        "policy-comparison"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/tight/cache-first",
+      "workload": "long",
+      "budget": "tight",
+      "policy": "cache-first",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/moderate/cache-first",
+      "workload": "long",
+      "budget": "moderate",
+      "policy": "cache-first",
+      "experiments": [
+        "policy-comparison",
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "mixed/moderate/cache-first",
+      "workload": "mixed",
+      "budget": "moderate",
+      "policy": "cache-first",
+      "experiments": [
+        "policy-comparison",
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "long/generous/cache-first",
+      "workload": "long",
+      "budget": "generous",
+      "policy": "cache-first",
+      "experiments": [
+        "cache-pressure"
+      ],
+      "status": "missing"
+    },
+    {
+      "id": "short/moderate/fifo",
+      "workload": "short",
+      "budget": "moderate",
+      "policy": "fifo",
+      "experiments": [
+        "policy-comparison"
+      ],
+      "status": "missing"
+    }
+  ],
+  "aggregation": "Median per-replay metrics across five paired seeds; maxima over all replays for memory and latency/wait maxima. No pooled latency quantiles."
+}

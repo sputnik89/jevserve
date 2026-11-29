@@ -1,0 +1,107 @@
+[
+  {
+    "from": "benchmark/jevbench",
+    "to": "src/jevbench",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/tests",
+    "to": "tests/jevbench",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/examples",
+    "to": "tests/fixtures",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/models",
+    "to": "models",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/.cache",
+    "to": ".cache",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/.venv",
+    "to": ".venv",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/.venv-model-test",
+    "to": ".venv-model-test",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/requirements-gpu.in",
+    "to": "requirements/requirements-gpu.in",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/requirements-gpu.txt",
+    "to": "requirements/requirements-gpu.txt",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/scripts",
+    "to": "scripts",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/configs",
+    "to": "scripts/configs",
+    "compatibility_link": true
+  },
+  {
+    "from": "benchmark/pyproject.toml",
+    "to": "pyproject.toml",
+    "compatibility_link": false
+  },
+  {
+    "from": "src/jevserve/benchmark.py",
+    "to": "experiments/scheduler-benchmarks/benchmark.py",
+    "compatibility_link": false
+  },
+  {
+    "from": "src/jevserve/configs",
+    "to": "experiments/scheduler-benchmarks/configs",
+    "compatibility_link": true
+  },
+  {
+    "from": "src/jevserve/test_audit.py",
+    "to": "tests/scheduler/test_audit.py",
+    "compatibility_link": false
+  },
+  {
+    "from": "src/jevserve/test_benchmark.py",
+    "to": "tests/scheduler/test_benchmark.py",
+    "compatibility_link": false
+  },
+  {
+    "from": "src/jevserve/test_forward.py",
+    "to": "tests/scheduler/test_forward.py",
+    "compatibility_link": false
+  },
+  {
+    "from": "src/jevserve/test_scheduler.py",
+    "to": "tests/scheduler/test_scheduler.py",
+    "compatibility_link": false
+  },
+  {
+    "from": "experiments/short-decision-sharing/test_execution.py",
+    "to": "tests/short-decision-sharing/test_execution.py",
+    "compatibility_link": false
+  },
+  {
+    "from": "experiments/real-decision-sharing/test_execution.py",
+    "to": "tests/real-decision-sharing/test_execution.py",
+    "compatibility_link": false
+  },
+  {
+    "from": "experiments/short-decision-sharing/executors.py",
+    "to": "src/jevserve/execution.py",
+    "compatibility_link": false
+  }
+]

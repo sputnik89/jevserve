@@ -1,0 +1,607 @@
+{
+  "sharing": {
+    "public-eval|state-first|full": {
+      "status": "accepted",
+      "rps": 42.88776563631511,
+      "memory": 2.2501659393310547,
+      "accuracy": 0.46875,
+      "samples": [
+        42.93761399149151,
+        42.95213735230313,
+        42.82167339801402,
+        42.73639161552838,
+        42.88776563631511
+      ],
+      "reused": 0,
+      "computed": 24317
+    },
+    "public-eval|state-first|micro": {
+      "status": "accepted",
+      "rps": 42.72104620145352,
+      "memory": 2.2501659393310547,
+      "accuracy": 0.46875,
+      "samples": [
+        42.810996049688676,
+        42.75151110229923,
+        42.71190321598977,
+        42.68739794525571,
+        42.72104620145352
+      ],
+      "reused": 0,
+      "computed": 24317
+    },
+    "public-eval|state-first|within": {
+      "status": "accepted",
+      "rps": 20.901273286118652,
+      "memory": 2.4912586212158203,
+      "accuracy": 0.46875,
+      "samples": [
+        20.809415143435775,
+        20.93233703248367,
+        20.870493648851397,
+        20.901273286118652,
+        20.92164981457032
+      ],
+      "reused": 0,
+      "computed": 16082
+    },
+    "public-eval|state-first|4096": {
+      "status": "accepted",
+      "rps": 18.56522528715281,
+      "memory": 2.58433198928833,
+      "accuracy": 0.46875,
+      "samples": [
+        18.56522528715281,
+        18.563721780098344,
+        18.56871979207633,
+        18.523036365724074,
+        18.637716633764274
+      ],
+      "reused": 263,
+      "computed": 15819
+    },
+    "public-eval|state-first|8192": {
+      "status": "accepted",
+      "rps": 19.200975349469314,
+      "memory": 2.58433198928833,
+      "accuracy": 0.46875,
+      "samples": [
+        19.190310675808234,
+        19.200975349469314,
+        19.20057440062129,
+        19.22055458670841,
+        19.216385356263952
+      ],
+      "reused": 263,
+      "computed": 15819
+    },
+    "public-eval|question-first|full": {
+      "status": "accepted",
+      "rps": 42.89876541736393,
+      "memory": 2.2501659393310547,
+      "accuracy": 0.453125,
+      "samples": [
+        42.96393001655309,
+        42.98226699735429,
+        42.89876541736393,
+        42.83601674576369,
+        42.80232800570241
+      ],
+      "reused": 0,
+      "computed": 24317
+    },
+    "public-eval|question-first|micro": {
+      "status": "accepted",
+      "rps": 43.012990952455006,
+      "memory": 2.2501659393310547,
+      "accuracy": 0.453125,
+      "samples": [
+        43.07783513985236,
+        43.02603871979898,
+        43.012990952455006,
+        42.949386111787504,
+        42.958390600175974
+      ],
+      "reused": 0,
+      "computed": 24317
+    },
+    "public-eval|question-first|within": {
+      "status": "accepted",
+      "rps": 20.864843213642214,
+      "memory": 2.4912586212158203,
+      "accuracy": 0.453125,
+      "samples": [
+        20.771892572069206,
+        20.901572817676186,
+        20.864843213642214,
+        20.898355681392438,
+        20.85828089082131
+      ],
+      "reused": 0,
+      "computed": 16082
+    },
+    "public-eval|question-first|4096": {
+      "status": "accepted",
+      "rps": 18.731182758269746,
+      "memory": 2.585075855255127,
+      "accuracy": 0.453125,
+      "samples": [
+        18.731182758269746,
+        18.747987019502364,
+        18.72959306830362,
+        18.678679498749098,
+        18.73339905264398
+      ],
+      "reused": 1000,
+      "computed": 15082
+    },
+    "public-eval|question-first|8192": {
+      "status": "accepted",
+      "rps": 18.92467137209222,
+      "memory": 2.585075855255127,
+      "accuracy": 0.453125,
+      "samples": [
+        18.857905457139214,
+        18.888297124796267,
+        18.92467137209222,
+        19.146196118812547,
+        19.06164919312681
+      ],
+      "reused": 1000,
+      "computed": 15082
+    },
+    "evolving-short|state-first|full": {
+      "status": "accepted",
+      "rps": 29.311129956103322,
+      "memory": 2.2624335289001465,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        29.33823461650836,
+        29.330186043751848,
+        29.311129956103322,
+        29.24823271809203,
+        29.22801619084641
+      ],
+      "reused": 0,
+      "computed": 21224
+    },
+    "evolving-short|state-first|micro": {
+      "status": "accepted",
+      "rps": 29.268957841201836,
+      "memory": 2.2624335289001465,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        29.31194795401049,
+        29.275711048817456,
+        29.268957841201836,
+        29.201993375927124,
+        29.193880682915815
+      ],
+      "reused": 0,
+      "computed": 21224
+    },
+    "evolving-short|state-first|within": {
+      "status": "accepted",
+      "rps": 20.820863616296105,
+      "memory": 2.4536209106445312,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        20.85950306635678,
+        20.820863616296105,
+        20.851935288069264,
+        20.786658940496824,
+        20.771653269137126
+      ],
+      "reused": 0,
+      "computed": 11648
+    },
+    "evolving-short|state-first|4096": {
+      "status": "accepted",
+      "rps": 24.223406334883187,
+      "memory": 2.5402541160583496,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        24.210678629773483,
+        24.217853296699403,
+        24.265962337437198,
+        24.223406334883187,
+        24.33559679702911
+      ],
+      "reused": 6462,
+      "computed": 5186
+    },
+    "evolving-short|state-first|8192": {
+      "status": "accepted",
+      "rps": 24.259972189466556,
+      "memory": 2.5402541160583496,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        24.263486558764164,
+        24.297806085957188,
+        24.210274642325057,
+        24.259972189466556,
+        24.219023293922888
+      ],
+      "reused": 6462,
+      "computed": 5186
+    },
+    "evolving-short|question-first|full": {
+      "status": "accepted",
+      "rps": 29.281636433654374,
+      "memory": 2.2624335289001465,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        29.326668720606712,
+        29.29853555990747,
+        29.26706292607589,
+        29.281636433654374,
+        29.201906253401226
+      ],
+      "reused": 0,
+      "computed": 21224
+    },
+    "evolving-short|question-first|micro": {
+      "status": "accepted",
+      "rps": 29.23761117572564,
+      "memory": 2.2624335289001465,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        29.301270091426996,
+        29.274011753400057,
+        29.235882481992864,
+        29.198194267128365,
+        29.23761117572564
+      ],
+      "reused": 0,
+      "computed": 21224
+    },
+    "evolving-short|question-first|within": {
+      "status": "accepted",
+      "rps": 20.66306361257051,
+      "memory": 2.4536209106445312,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        20.65208627900716,
+        20.647409269021132,
+        20.709441598605654,
+        20.715358675830622,
+        20.66306361257051
+      ],
+      "reused": 0,
+      "computed": 11648
+    },
+    "evolving-short|question-first|4096": {
+      "status": "accepted",
+      "rps": 24.276769968927937,
+      "memory": 2.5402541160583496,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        24.291779338372873,
+        24.24080875679288,
+        24.30617684746185,
+        24.276769968927937,
+        24.218509330460776
+      ],
+      "reused": 7598,
+      "computed": 4050
+    },
+    "evolving-short|question-first|8192": {
+      "status": "accepted",
+      "rps": 23.69739861572158,
+      "memory": 2.5402541160583496,
+      "accuracy": 0.5333333333333333,
+      "samples": [
+        23.716792233677516,
+        23.678619617666126,
+        23.700650594931215,
+        23.69739861572158,
+        23.618437299421164
+      ],
+      "reused": 7598,
+      "computed": 4050
+    },
+    "candidate-edits|state-first|full": {
+      "status": "accepted",
+      "rps": 21.092695372087434,
+      "memory": 2.2566866874694824,
+      "accuracy": 1.0,
+      "samples": [
+        21.096959278409535,
+        21.111400051216137,
+        21.090206631019168,
+        21.092695372087434,
+        21.08902472313754
+      ],
+      "reused": 0,
+      "computed": 6396
+    },
+    "candidate-edits|state-first|micro": {
+      "status": "accepted",
+      "rps": 21.09028599458253,
+      "memory": 2.2566866874694824,
+      "accuracy": 1.0,
+      "samples": [
+        20.938843340016945,
+        20.865140993996846,
+        21.122942481047026,
+        21.093324041679264,
+        21.09028599458253
+      ],
+      "reused": 0,
+      "computed": 6396
+    },
+    "candidate-edits|state-first|within": {
+      "status": "accepted",
+      "rps": 20.574095021819733,
+      "memory": 2.3964672088623047,
+      "accuracy": 1.0,
+      "samples": [
+        20.330938985570963,
+        20.41025903749589,
+        20.574095021819733,
+        20.670980695486435,
+        20.753656865673154
+      ],
+      "reused": 0,
+      "computed": 2292
+    },
+    "candidate-edits|state-first|4096": {
+      "status": "accepted",
+      "rps": 29.792872725231238,
+      "memory": 2.4402785301208496,
+      "accuracy": 1.0,
+      "samples": [
+        29.792872725231238,
+        29.645509829684396,
+        29.755612185587996,
+        30.229025576058323,
+        30.26842455410351
+      ],
+      "reused": 1254,
+      "computed": 1038
+    },
+    "candidate-edits|state-first|8192": {
+      "status": "accepted",
+      "rps": 30.41663990259349,
+      "memory": 2.4402785301208496,
+      "accuracy": 1.0,
+      "samples": [
+        30.369495711933027,
+        30.31519456694122,
+        30.41663990259349,
+        30.466342355243818,
+        30.875015130010816
+      ],
+      "reused": 1254,
+      "computed": 1038
+    },
+    "candidate-edits|question-first|full": {
+      "status": "accepted",
+      "rps": 21.070689781035593,
+      "memory": 2.2566866874694824,
+      "accuracy": 1.0,
+      "samples": [
+        21.111133052911725,
+        21.059155633320284,
+        21.078296805683713,
+        21.070689781035593,
+        21.065795073126868
+      ],
+      "reused": 0,
+      "computed": 6396
+    },
+    "candidate-edits|question-first|micro": {
+      "status": "accepted",
+      "rps": 21.027812161613202,
+      "memory": 2.2566866874694824,
+      "accuracy": 1.0,
+      "samples": [
+        21.063067000503047,
+        21.035390673576796,
+        21.0079736725841,
+        21.027812161613202,
+        20.97243211646905
+      ],
+      "reused": 0,
+      "computed": 6396
+    },
+    "candidate-edits|question-first|within": {
+      "status": "accepted",
+      "rps": 20.547250086522762,
+      "memory": 2.3964672088623047,
+      "accuracy": 1.0,
+      "samples": [
+        17.76768047233283,
+        20.385055006725104,
+        20.56527444228951,
+        20.62770849127835,
+        20.547250086522762
+      ],
+      "reused": 0,
+      "computed": 2292
+    },
+    "candidate-edits|question-first|4096": {
+      "status": "accepted",
+      "rps": 29.559680912228107,
+      "memory": 2.4402785301208496,
+      "accuracy": 1.0,
+      "samples": [
+        29.457079976094157,
+        29.44981586599552,
+        29.559680912228107,
+        29.82209444448478,
+        30.31194622022726
+      ],
+      "reused": 1254,
+      "computed": 1038
+    },
+    "candidate-edits|question-first|8192": {
+      "status": "accepted",
+      "rps": 30.524167019876728,
+      "memory": 2.4402785301208496,
+      "accuracy": 1.0,
+      "samples": [
+        29.041943685051564,
+        29.60139941411366,
+        30.5384695657072,
+        30.560299870903275,
+        30.524167019876728
+      ],
+      "reused": 1254,
+      "computed": 1038
+    },
+    "long|state-first|full": {
+      "status": "oom"
+    },
+    "long|state-first|micro": {
+      "status": "accepted",
+      "rps": 0.14540800925504058,
+      "memory": 2.6437463760375977,
+      "accuracy": 0.4,
+      "samples": [
+        0.14546766010445328,
+        0.1454628083780983,
+        0.14540800925504058,
+        0.14538008801861357,
+        0.14540500435893405
+      ],
+      "reused": 0,
+      "computed": 4549466
+    },
+    "long|state-first|4096": {
+      "status": "accepted",
+      "rps": 0.3368627775594082,
+      "memory": 8.698226928710938,
+      "accuracy": 0.4,
+      "samples": [
+        0.33621012906733494,
+        0.3368627775594082,
+        0.33701772491637944,
+        0.33717422342235953,
+        0.33675096787391284
+      ],
+      "reused": 307200,
+      "computed": 548409
+    },
+    "long|state-first|8192": {
+      "status": "accepted",
+      "rps": 0.39598616155065275,
+      "memory": 10.39481782913208,
+      "accuracy": 0.4,
+      "samples": [
+        0.3948502257612158,
+        0.39626236915206237,
+        0.3959649220197591,
+        0.39598616155065275,
+        0.39631706124337696
+      ],
+      "reused": 498465,
+      "computed": 357144
+    },
+    "long|state-first|within": {
+      "status": "accepted",
+      "rps": 0.3141301373578135,
+      "memory": 7.323414325714111,
+      "accuracy": 0.4,
+      "samples": [
+        0.31373346635693217,
+        0.3144410215773836,
+        0.31400981600842603,
+        0.3142114708988869,
+        0.3141301373578135
+      ],
+      "reused": 0,
+      "computed": 855609
+    },
+    "long|question-first|4096": {
+      "status": "accepted",
+      "rps": 0.3348122259335579,
+      "memory": 8.698226928710938,
+      "accuracy": 0.4,
+      "samples": [
+        0.3341686315752274,
+        0.3348122259335579,
+        0.334620329785511,
+        0.3348437064501013,
+        0.33493261842742617
+      ],
+      "reused": 307200,
+      "computed": 548409
+    },
+    "long|question-first|8192": {
+      "status": "accepted",
+      "rps": 0.4033443157560868,
+      "memory": 10.394816875457764,
+      "accuracy": 0.4,
+      "samples": [
+        0.4033443157560868,
+        0.4033323245850915,
+        0.4035966475498832,
+        0.40283778640160883,
+        0.40354981294946396
+      ],
+      "reused": 525258,
+      "computed": 330351
+    },
+    "long|question-first|full": {
+      "status": "oom"
+    },
+    "long|question-first|micro": {
+      "status": "accepted",
+      "rps": 0.14383535323663885,
+      "memory": 2.6437463760375977,
+      "accuracy": 0.4,
+      "samples": [
+        0.1438983528746882,
+        0.14390273124688077,
+        0.14382716183992397,
+        0.14380516446419803,
+        0.14383535323663885
+      ],
+      "reused": 0,
+      "computed": 4549466
+    },
+    "long|question-first|within": {
+      "status": "accepted",
+      "rps": 0.31153311235874526,
+      "memory": 7.323414325714111,
+      "accuracy": 0.4,
+      "samples": [
+        0.31153311235874526,
+        0.31207972718384464,
+        0.3118642572404596,
+        0.31141877370144366,
+        0.3114157476548948
+      ],
+      "reused": 0,
+      "computed": 855609
+    }
+  },
+  "scheduler_source": "reports/adaptive-scheduling/20261129-benchmark-performance-01/chunk-10/metrics.json",
+  "captions": {
+    "rq1-within-request": {
+      "title": "RQ1 \u00b7 Within-request sharing helps the long pilot, but slows short workloads",
+      "caption": "State-first; no historical sharing. Bars: median of five replay rates; whiskers: replay min\u2013max. Panel scales differ.\nLong full batching: OOM. Boolean questions use one path and have no within-request candidate-prefix saving."
+    },
+    "rq2-historical-reuse": {
+      "title": "RQ2 \u00b7 Historical reuse helps related decisions, but slows public short requests",
+      "caption": "State-first. Bars: replay-median throughput divided by the same workload\u2019s within-only median.\nWhiskers: numerator replay min\u2013max with that fixed denominator; not a confidence interval for speedup."
+    },
+    "rq3-history-capacity": {
+      "title": "RQ3 \u00b7 Larger retention helps only when it preserves additional usable history",
+      "caption": "Combined sharing. Short limits retain identical history; rate differences alone do not establish a capacity benefit.\nLong: +17.6\u201320.5% throughput; 8.698 \u2192 10.395 GiB peak memory. Whiskers: five-replay min\u2013max."
+    },
+    "rq4-prompt-order": {
+      "title": "RQ4 \u00b7 Prompt order changes decisions without a consistent speed advantage",
+      "caption": "Rates are ratios of five-replay medians, descriptive only. Public accuracy: 46.88% \u2192 45.31%; long accuracy: 40% \u2192 40%.\nExecution methods agree at a fixed order. Equal aggregate accuracy across orders does not imply equal decisions."
+    },
+    "scheduler-policy": {
+      "title": "Scheduler \u00b7 Throughput gains come with higher tail latency",
+      "caption": "PROVISIONAL: chunk-10, 22/28 conditions accepted. Moderate history budget (2 GiB); cache-first missing in both panels.\nPoints: median of five seeded replays; whiskers: seed min\u2013max. Fixed combined backend, 16 active sessions; lower-right is better."
+    },
+    "scheduler-cache-pressure": {
+      "title": "Scheduler \u00b7 History capacity and scheduling order must be evaluated together",
+      "caption": "PROVISIONAL: mixed workload, chunk-10. Points: medians of five seeded replays; descriptive trends, no confidence intervals.\nCache-first at 2 GiB is missing (gap). All policies reuse zero historical tokens at 0.5 GiB; zero evictions does not imply low pressure."
+    }
+  }
+}

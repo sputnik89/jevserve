@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "archive_member_set": "exact_match",
+  "extracted_file_hashes_sizes_and_modes": "all_match",
+  "protected_directories": [
+    "experiments",
+    "src",
+    "data",
+    "runs"
+  ],
+  "protected_file_count": 2079,
+  "protected_inventory_sha256": "b98e4f26410d74b29775f779d9bed0bf1ea29a8bec6bfa54d74972d66b36101b",
+  "before_equals_after": true,
+  "source_directories_deleted": false
+}

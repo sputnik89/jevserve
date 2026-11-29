@@ -1,6 +1,6 @@
 # Controlled intra-request state-length experiment
 
-**Status: setup and runnable code; no new GPU performance results.**
+**Status: completed historical synthetic study.** The accepted GPU run and its limitations are indexed in [the report](../../reports/intra-request-state-length/README.md). This is separate from the new real-data sharing study.
 
 ## Question and scope
 
@@ -89,15 +89,15 @@ Run from the repository root. Use the existing Linux CUDA environment from
 # Tokenizer-only preparation can also use benchmark/.venv-model-test/bin/python.
 benchmark/.venv-gpu/bin/python experiments/intra-request-state-length/run.py prepare \
   --checkpoint benchmark/models/nanojev \
-  --out experiments/intra-request-state-length/results/length-sweep-01
+  --out runs/intra-request-state-length/length-sweep-01
 
 benchmark/.venv-gpu/bin/python experiments/intra-request-state-length/run.py run \
-  --out experiments/intra-request-state-length/results/length-sweep-01 \
+  --out runs/intra-request-state-length/length-sweep-01 \
   --device cuda:0
 
 # Rebuild comparisons and exports from saved measurements, without a GPU.
 benchmark/.venv-model-test/bin/python experiments/intra-request-state-length/run.py summarize \
-  --out experiments/intra-request-state-length/results/length-sweep-01
+  --out runs/intra-request-state-length/length-sweep-01
 ```
 
 Preparation refuses to overwrite a directory. Running again resumes only trials
@@ -196,3 +196,7 @@ cleanup. They do not replace full-checkpoint CUDA equivalence or performance run
 The cluster launcher also runs `gpu_validate.py` before the sweep: it checks the
 real `model_input()` interface and full-checkpoint CUDA forward shapes/output
 equivalence at 64 and 129 state tokens, including repeated cold requests.
+
+## Archived run compatibility
+
+Frozen attempts now live under `runs/intra-request-state-length/attempts/`, and the accepted checkpoint bundle is under `runs/intra-request-state-length/checkpoints/20261109-gpu26063/`. Their manifests and archived sources are unchanged. Source-hash gates intentionally reject resuming or reanalyzing these frozen runs with edited current sources. Reproduce them with their archived source in an isolated checkout; prepare a new directory for new runs. See the [migration manifest](../../docs/history/workspace-migration.json) for original paths.

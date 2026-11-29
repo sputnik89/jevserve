@@ -1,9 +1,1 @@
-# Model runtime versions from the pinned release's source/requirements-toy.txt.
-# Resolve for CPython 3.12 / Linux x86_64. requirements-gpu.txt locks transitive dependencies.
-torch==2.14.0
-transformers==5.17.0
-safetensors==0.8.0
-numpy==2.5.3
-huggingface-hub>=1.5,<2
-nvidia-ml-py==13.615.71
-datasets==5.1.0
+../requirements/requirements-gpu.in

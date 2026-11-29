@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jevserve"
+version = "0.1.0"
+description = "Structured decision execution, request scheduling, and reproducible experiments"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+jevbench = "jevbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["jevbench*", "jevserve*"]
+
+[tool.setuptools.package-data]
+jevbench = ["*-release.json", "NANOJEV_LICENSE.txt"]

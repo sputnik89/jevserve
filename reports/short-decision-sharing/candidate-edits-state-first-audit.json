@@ -1,0 +1,107 @@
+{
+  "reference_sha256": "f1ba6a29f5f550f6e75166b70de8495f9cd79ee7fab752c102661de9548ec415",
+  "workload_sha256": "fef69e97a842ec861985f3759a4b2041cf57a1466da4a44c45b2cbb758f40609",
+  "prompt_order": "state-first",
+  "workers": {
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/candidate-edits/full-path-batching/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 21.092695372087434,
+        "peak_allocated_gpu_gib": 2.2566866874694824,
+        "request_accuracy": 1.0
+      },
+      "by_source": {
+        "evolving-key-value-snapshot-front": {
+          "request_accuracy": 1.0,
+          "correct_requests": 12,
+          "labeled_requests": 12,
+          "request_throughput_rps": 21.09307840839707
+        }
+      },
+      "max_probability_error": 2.980232238769531e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "9c376bf727bba76b7a91308e1a546a6e6af942126d8a2e52b1ffec3e7d5959df",
+      "replays_audited": 5
+    },
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/candidate-edits/full-path-microbatching/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 21.09028599458253,
+        "peak_allocated_gpu_gib": 2.2566866874694824,
+        "request_accuracy": 1.0
+      },
+      "by_source": {
+        "evolving-key-value-snapshot-front": {
+          "request_accuracy": 1.0,
+          "correct_requests": 12,
+          "labeled_requests": 12,
+          "request_throughput_rps": 21.09069985814518
+        }
+      },
+      "max_probability_error": 2.980232238769531e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "c3200586e667e1aa6a52935ae17751d1f7a1f1c0021fcef0268032eb9b3fa3c3",
+      "replays_audited": 5
+    },
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/candidate-edits/within-request-sharing/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 20.574095021819733,
+        "peak_allocated_gpu_gib": 2.3964672088623047,
+        "request_accuracy": 1.0
+      },
+      "by_source": {
+        "evolving-key-value-snapshot-front": {
+          "request_accuracy": 1.0,
+          "correct_requests": 12,
+          "labeled_requests": 12,
+          "request_throughput_rps": 20.57449733393761
+        }
+      },
+      "max_probability_error": 4.172325134277344e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "56669e88c5d76879f8a7b1ff11f1599877e0c9cd11c77879ab5dadf51522dfea",
+      "replays_audited": 5
+    },
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/candidate-edits/within-and-cross-request-sharing-cache-4096/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 29.792872725231238,
+        "peak_allocated_gpu_gib": 2.4402785301208496,
+        "request_accuracy": 1.0
+      },
+      "by_source": {
+        "evolving-key-value-snapshot-front": {
+          "request_accuracy": 1.0,
+          "correct_requests": 12,
+          "labeled_requests": 12,
+          "request_throughput_rps": 29.79393532625725
+        }
+      },
+      "max_probability_error": 4.172325134277344e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "cdf81c7b19972d099ff3a66f00f7e1c4ee632717bf15888d39055378dc58312d",
+      "replays_audited": 5
+    },
+    "/Users/kaiwenzheng/jevserve/runs/short-decision-sharing/20261129-short-sharing-02/results/evaluation/candidate-edits/within-and-cross-request-sharing-cache-8192/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 30.41663990259349,
+        "peak_allocated_gpu_gib": 2.4402785301208496,
+        "request_accuracy": 1.0
+      },
+      "by_source": {
+        "evolving-key-value-snapshot-front": {
+          "request_accuracy": 1.0,
+          "correct_requests": 12,
+          "labeled_requests": 12,
+          "request_throughput_rps": 30.418785090606583
+        }
+      },
+      "max_probability_error": 4.172325134277344e-07,
+      "decoded_disagreements": 0,
+      "summary_sha256": "0f098c76486650a2eb11480f471f666140d73b29caaab5e0651cdc9854d9c495",
+      "replays_audited": 5
+    }
+  }
+}

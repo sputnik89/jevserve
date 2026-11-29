@@ -1,0 +1,67 @@
+RESULTS SLIDES — evidence snapshot 2026-11-29
+
+Scope: current short-decision and real-decision sharing studies, plus provisional scheduler results from chunk-10 (22/28 accepted conditions). Archived cross-request-only and synthetic long-context measurements are excluded.
+Charts: PNG previews; SVG and PDF vector exports. Regenerate with:
+uv run --no-project --with matplotlib python reports/presentation-results-20261129/plot_results.py
+Source identities and missing scheduler conditions: provenance.json.
+
+SLIDE 1 — RQ1: Within-request sharing helps the long pilot, but slows short workloads
+Figure: rq1-within-request
+Key results:
+- State-first throughput versus full batching: public short 0.487x; evolving short 0.710x; candidate revisions 0.975x.
+- Long pilot: 2.16–2.17x throughput versus independent microbatching across prompt orders. Full batching runs out of memory.
+- Long state-first allocated peak: 2.644 GiB for microbatching versus 7.323 GiB for within-request sharing.
+Insight: The amount of duplicated work must justify sharing overhead. These results support a workload-dependent tradeoff, not a universal speedup or a causal state-length crossover.
+Speaker note: The implementations use different execution kernels. Public evaluation includes Boolean questions with one path and no candidate-prefix duplication. Small candidate-revision fixture: 12 requests.
+
+SLIDE 2 — RQ2: Historical reuse helps related decisions, but slows public short requests
+Figure: rq2-historical-reuse
+Key results:
+- Adding 8,192-slot history to within-request execution changes state-first throughput by -8.1% on public short, +16.5% on evolving short, +47.8% on candidate revisions, and +26.1% on the long pilot.
+- Long pilot gain is +26.1–29.5% across prompt orders; 4,096 slots yields +7.2–7.5%.
+- At state-first, historical reuse is 2.13% of request-prefix tokens on public short, versus 62.28% on evolving states and 91.67% on candidate revisions.
+Insight: Historical caching pays off when useful exact prefixes recur. Reuse accounting helps explain why gains differ across workloads.
+Speaker note: Gains here are incremental over within-request sharing, not full batching. Combined execution still trails full batching on public and evolving short workloads. The sharing study keeps the original public stream; the scheduler assigns each public question an independent one-step session, so those reuse scopes differ.
+
+SLIDE 3 — RQ3: Larger retention helps only when it preserves additional usable history
+Figure: rq3-history-capacity
+Key results:
+- Short workloads: 4,096 and 8,192 slots retain identical history, compute identical token counts, and have identical peak allocated memory. Observed throughput ratios span 0.976–1.034x.
+- Long pilot: 8,192 versus 4,096 slots improves throughput by 17.6–20.5%, while peak memory rises from 8.698 to 10.395 GiB (+1.697 GiB).
+- Long state-first historical reuse rises from 43.06% to 69.87% of request-prefix tokens.
+Insight: Size history for the reusable working set. Once eligible prefixes fit, a larger limit creates no additional reuse benefit.
+Speaker note: Two tested capacities do not identify an optimal size or a saturation threshold. These per-trajectory retained-token limits differ from the scheduler's global history byte budget.
+
+SLIDE 4 — RQ4: Prompt order changes decisions without a consistent speed advantage
+Figure: rq4-prompt-order
+Key results:
+- Question-first versus state-first has small, inconsistent throughput effects in the shown within-only and 8,192-slot combined conditions.
+- Public short: 8/128 predictions change; accuracy is 46.88% versus 45.31%.
+- Long pilot: 13/100 predictions change, while both orders have 40% accuracy.
+Insight: Prompt order is part of model behavior. Fix it for execution comparisons and evaluate decision changes separately when changing it.
+Speaker note: At a fixed prompt order, accepted execution strategies preserve decoded outputs within the probability-error tolerance. Equal accuracy across orders does not establish semantic equivalence.
+
+SLIDE 5 — Scheduler policy: Throughput gains come with higher tail latency
+Figure: scheduler-policy
+Status: PROVISIONAL; moderate budget, long and mixed workloads. Cache-first cells are missing.
+Key results:
+- Median paired throughput ratios versus FIFO: shortest service +24.2% (long), +21.2% (mixed); adaptive +5.1% (long), +3.9% (mixed).
+- Median paired p95-latency ratios versus FIFO: shortest service 2.31x (long), 2.99x (mixed); adaptive 1.08x (long), 1.80x (mixed).
+- Mixed maximum queue wait: FIFO 42.5 s; shortest service 236.3 s; adaptive 67.4 s. These are maxima across replays.
+- Mixed cohort p95 under shortest service: short 1.17 s; long 144.07 s. FIFO: short 28.73 s; long 28.99 s.
+Insight: Improving throughput can redistribute delay sharply. Adaptive reduces extreme waits relative to shortest service, but the current heuristic does not dominate FIFO.
+Speaker note: The plot shows medians and seed ranges; the percentages above use the saved median paired ratios, not ratios of plotted medians. Requests enter a closed-loop population of 16 active sessions. No hard waiting-time guarantee is established.
+
+SLIDE 6 — Scheduler cache pressure: History capacity and scheduling order interact
+Figure: scheduler-cache-pressure
+Status: PROVISIONAL; mixed workload. Cache-first at moderate budget is missing.
+Key results:
+- Tight 0.5 GiB history budget: zero reused historical tokens for every accepted policy.
+- At 2 GiB, median reused tokens per replay are 7,389 for FIFO, 179,244 for adaptive, and 498,465 for shortest service.
+- At 4 GiB, FIFO still reuses only 19,857 tokens, versus 498,465 for shortest service and cache-first.
+- Shortest-service throughput is 0.6775, 0.8491, and 0.8478 requests/s at 0.5, 2, and 4 GiB. Extra capacity beyond 2 GiB provides no additional measured reuse for this policy on this workload.
+Insight: Cache capacity alone does not ensure reuse; scheduling determines whether reusable history is still resident when needed.
+Speaker note: Zero evictions can occur when large history entries are not retained. Interpret pressure using reuse and lost history, not eviction count alone. Throughput trends do not remove the latency tradeoff on the preceding slide.
+
+COMMON FOOTNOTE
+Pinned NanoJev checkpoint, FP32, matched hardware, five measured replays. Sharing results are descriptive on frozen samples; the long pilot is length-selected. Min–max whiskers show observed repetition variation, not population confidence intervals. Incomplete scheduler cells are omitted and listed in provenance.json. No historical evidence was changed.

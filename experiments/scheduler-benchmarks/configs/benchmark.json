@@ -1,0 +1,12 @@
+{
+  "active_sessions": 16,
+  "seeds": [0, 1, 2, 3, 4],
+  "warmup": 1,
+  "gpu_budget_gib": 20,
+  "history_budgets_gib": {"tight": 0.5, "moderate": 2, "generous": 4},
+  "cache_tokens": 8192,
+  "workspace_reserve_gib": 2,
+  "max_wait_seconds": 30,
+  "timing": {"seconds_per_unit": 0.00001, "fixed_seconds": 0.001, "alpha": 0.2},
+  "condition_order_seed": 20261129
+}
