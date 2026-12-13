@@ -1,5 +1,4 @@
 {
-  "checkpoint_dir": "models/nanojev",
   "precision": "bf16",
   "batch_questions": 4,
   "seed": 0,

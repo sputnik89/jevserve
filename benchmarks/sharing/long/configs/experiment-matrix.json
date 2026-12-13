@@ -1,0 +1,36 @@
+{
+  "study": "real-decision-sharing",
+  "request_batch_size": 1,
+  "precision": "fp32",
+  "tf32": false,
+  "seed": 0,
+  "warmup_replays": 1,
+  "measured_replays": 5,
+  "absolute_probability_tolerance": 1e-05,
+  "primary_prompt_order": "state-first",
+  "secondary_prompt_orders": [],
+  "experiments": [
+    {
+      "name": "full-path-batching",
+      "sharing_scope": "none"
+    },
+    {
+      "name": "full-path-microbatching",
+      "sharing_scope": "none",
+      "microbatch_policy": "select on disjoint development trajectories; freeze before evaluation"
+    },
+    {
+      "name": "within-request-sharing",
+      "sharing_scope": "intra_request_only"
+    },
+    {
+      "name": "within-and-cross-request-sharing",
+      "sharing_scope": "intra_and_cross_request",
+      "historical_cache_tokens": [
+        4096,
+        8192
+      ],
+      "historical_policy": "previous completed request common-prefix KV; exact token matching; atomic publication"
+    }
+  ]
+}

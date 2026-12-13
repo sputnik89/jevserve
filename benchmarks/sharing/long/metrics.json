@@ -1,0 +1,156 @@
+{
+  "experiments": {
+    "experiments/full-path-batching/state-first": {
+      "status": "oom"
+    },
+    "experiments/full-path-microbatching/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 0.14540800925504058,
+        "peak_allocated_gpu_gib": 2.6437463760375977,
+        "request_accuracy": 0.4
+      },
+      "by_source": {
+        "nvidia/Nemotron-SFT-Agentic-v2": {
+          "request_accuracy": 0.23076923076923078,
+          "correct_requests": 12,
+          "labeled_requests": 52,
+          "request_throughput_rps": 0.10005868066804019
+        },
+        "nvidia/Open-SWE-Traces": {
+          "request_accuracy": 0.5833333333333334,
+          "correct_requests": 28,
+          "labeled_requests": 48,
+          "request_throughput_rps": 0.28567230088211065
+        }
+      },
+      "max_probability_error": 0.0,
+      "decoded_disagreements": 0,
+      "summary_sha256": "4df0c67e4aef4d635b746cf23914cee52997de3906c2f45a98910c78350942ba",
+      "replays_audited": 5,
+      "phase_mean_latency_seconds": {
+        "cold": 6.30197656672448,
+        "followup": 7.068772156070918
+      },
+      "tokens": {
+        "path_tokens": 4549466,
+        "prefix_tokens": 713373,
+        "computed_tokens": 4549466,
+        "within_request_tokens_avoided": 0,
+        "historical_reused_tokens": 0
+      }
+    },
+    "experiments/within-and-cross-request-sharing/cache-4096/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 0.3368627775594082,
+        "peak_allocated_gpu_gib": 8.698226928710938,
+        "request_accuracy": 0.4
+      },
+      "by_source": {
+        "nvidia/Nemotron-SFT-Agentic-v2": {
+          "request_accuracy": 0.23076923076923078,
+          "correct_requests": 12,
+          "labeled_requests": 52,
+          "request_throughput_rps": 0.2811974097356062
+        },
+        "nvidia/Open-SWE-Traces": {
+          "request_accuracy": 0.5833333333333334,
+          "correct_requests": 28,
+          "labeled_requests": 48,
+          "request_throughput_rps": 0.42913001460420663
+        }
+      },
+      "max_probability_error": 1.8477439880371094e-06,
+      "decoded_disagreements": 0,
+      "summary_sha256": "322840c51e6389fcac907cbb48d0c03d454b7c1ceacc70752a88f901fd880bf0",
+      "replays_audited": 5,
+      "phase_mean_latency_seconds": {
+        "cold": 2.9871380413882433,
+        "followup": 2.961911982515206
+      },
+      "tokens": {
+        "path_tokens": 4549466,
+        "prefix_tokens": 713373,
+        "computed_tokens": 548409,
+        "within_request_tokens_avoided": 3693857,
+        "historical_reused_tokens": 307200
+      }
+    },
+    "experiments/within-and-cross-request-sharing/cache-8192/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 0.39598616155065275,
+        "peak_allocated_gpu_gib": 10.39481782913208,
+        "request_accuracy": 0.4
+      },
+      "by_source": {
+        "nvidia/Nemotron-SFT-Agentic-v2": {
+          "request_accuracy": 0.23076923076923078,
+          "correct_requests": 12,
+          "labeled_requests": 52,
+          "request_throughput_rps": 0.3277322196310584
+        },
+        "nvidia/Open-SWE-Traces": {
+          "request_accuracy": 0.5833333333333334,
+          "correct_requests": 28,
+          "labeled_requests": 48,
+          "request_throughput_rps": 0.5116185663880772
+        }
+      },
+      "max_probability_error": 1.6689300537109375e-06,
+      "decoded_disagreements": 0,
+      "summary_sha256": "8fa78bd07d973c70c998d6256635c52549f2a75a3395bcc6b79c6a512e66961b",
+      "replays_audited": 5,
+      "phase_mean_latency_seconds": {
+        "cold": 2.9926539977826176,
+        "followup": 2.369565508607775
+      },
+      "tokens": {
+        "path_tokens": 4549466,
+        "prefix_tokens": 713373,
+        "computed_tokens": 357144,
+        "within_request_tokens_avoided": 3693857,
+        "historical_reused_tokens": 498465
+      }
+    },
+    "experiments/within-request-sharing/state-first": {
+      "status": "accepted",
+      "metrics": {
+        "request_throughput_rps": 0.3141301373578135,
+        "peak_allocated_gpu_gib": 7.323414325714111,
+        "request_accuracy": 0.4
+      },
+      "by_source": {
+        "nvidia/Nemotron-SFT-Agentic-v2": {
+          "request_accuracy": 0.23076923076923078,
+          "correct_requests": 12,
+          "labeled_requests": 52,
+          "request_throughput_rps": 0.26547695078750144
+        },
+        "nvidia/Open-SWE-Traces": {
+          "request_accuracy": 0.5833333333333334,
+          "correct_requests": 28,
+          "labeled_requests": 48,
+          "request_throughput_rps": 0.3918749023527998
+        }
+      },
+      "max_probability_error": 1.8775463104248047e-06,
+      "decoded_disagreements": 0,
+      "summary_sha256": "151a0b32ab2ad7237decedddcb1bd54c1b07bec9da452415a42268c84925d4ea",
+      "replays_audited": 5,
+      "phase_mean_latency_seconds": {
+        "cold": 2.9805772987008097,
+        "followup": 3.251034947950393
+      },
+      "tokens": {
+        "path_tokens": 4549466,
+        "prefix_tokens": 713373,
+        "computed_tokens": 855609,
+        "within_request_tokens_avoided": 3693857,
+        "historical_reused_tokens": 0
+      }
+    }
+  },
+  "all_accepted": false
+}

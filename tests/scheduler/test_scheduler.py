@@ -1,16 +1,14 @@
 import copy
 import json
 from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 import tempfile
 import unittest
 
-from jevserve.jevsched import Scheduler, SchedulerConfig
-from jevserve.jevsched.history import HistoryStore
-from jevserve.jevsched.policy import TimingModel
-from jevserve.jevsched.replay import replay
-from jevserve.jevsched.types import Shape, History, ExecutionResult, common_prefix
+from scheduler import Scheduler, SchedulerConfig
+from scheduler.history import HistoryStore
+from scheduler.policy import TimingModel
+from scheduler.replay import replay
+from scheduler.types import Shape, History, ExecutionResult, common_prefix
 
 
 def row(rid, trajectory='A', step=0, steps=2, length=8):

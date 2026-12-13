@@ -20,7 +20,7 @@ dist/
 # Local datasets, weights, and evaluation output
 /checkpoints/
 /data/
-/runs/*
+/runs/
 /artifacts/
 *.safetensors
 *.pt
@@ -33,19 +33,18 @@ dist/
 
 # Presentation workspaces and generated report exports
 /presentations/
-/reports/**/figures/
+/results/
 
-# Preserve the small checkpoint bundle that was already versioned before migration.
-!/runs/intra-request-state-length/
-/runs/intra-request-state-length/*
-!/runs/intra-request-state-length/checkpoints/
-/runs/intra-request-state-length/checkpoints/*
-!/runs/intra-request-state-length/checkpoints/20261109-gpu26063/
-
-# Root-level runtime assets after workspace reorganization
 .venv-*/
 .cache/
 /models/
 
 # Archived raw runs retain the same local-only policy as runs/.
 /archive/runs/
+
+# Machine-local workloads, weights, caches and raw measurements
+/local/
+
+# Standalone report and submission files
+/paper/
+/report/

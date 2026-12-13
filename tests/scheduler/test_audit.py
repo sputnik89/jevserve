@@ -4,26 +4,24 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 import tarfile
 import tempfile
 import unittest
 
-from jevserve.jevsched import Scheduler, SchedulerConfig
-from jevserve.jevsched.audit import audit_replay
-from jevserve.jevsched.policy import POLICIES
-from jevserve.jevsched.replay import replay
-from test_scheduler import Backend, Clock, row
-from jevserve.verify import saved_replays, verify_sources
+from scheduler import Scheduler, SchedulerConfig
+from scheduler.audit import audit_replay
+from scheduler.policy import POLICIES
+from scheduler.replay import replay
+from tests.scheduler.test_scheduler import Backend, Clock, row
+from scheduler.cli.verify import saved_replays, verify_sources
 
 
 class AuditTests(unittest.TestCase):
-    def fixture(self, policy='fifo', budget=1024, slo=100):
+    def fixture(self, policy='fifo', budget=1024, slo=100, max_wait_seconds=30.):
         clock = Clock()
         clock.now = 1_000_000.
         backend = Backend(clock)
-        scheduler = Scheduler(backend, SchedulerConfig(policy, 4096, budget), clock=clock)
+        scheduler = Scheduler(backend, SchedulerConfig(policy, 4096, budget, max_wait_seconds), clock=clock)
         rows = [row('a0', 'A'), row('a1', 'A', 1), row('b0', 'B'), row('b1', 'B', 1)]
         result = json.loads(json.dumps(replay(rows, scheduler, slo, sleep=clock.advance), allow_nan=False))
         shapes = {r['id']: backend.prepare({'id': r['id'], 'states': r['states']}) for r in rows}
@@ -110,10 +108,25 @@ class AuditTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError): self.check(fixture)
 
     def test_provenance_only_is_not_full_acceptance(self):
-        rows, result, shapes, _, validate = self.fixture()
-        audit = audit_replay(rows, result, shapes, validate=validate)
-        self.assertEqual(audit['status'], 'provenance_only')
-        self.assertIsNone(audit['max_probability_error'])
+        rows, result, shapes, _, validate = self.fixture('cache-first', slo=None)
+        for validator in (validate, None):
+            with self.subTest(validate=validator is not None):
+                audit = audit_replay(rows, result, shapes, validate=validator)
+                self.assertEqual(audit['status'], 'provenance_only')
+                self.assertEqual(audit['requests_audited'], len(rows))
+                self.assertIsNone(audit['max_probability_error'])
+                self.assertIsNone(audit['decoded_disagreements'])
+
+    def test_provenance_audit_enforces_adaptive_maximum_wait(self):
+        rows, result, shapes, _, _ = self.fixture('adaptive', slo=None, max_wait_seconds=1.)
+        # Executing a0 takes one second. At the limit, b0 must precede the warm a1.
+        second = result['records'][1]
+        self.assertEqual((second['request_id'], second['reason']), ('b0', 'maximum-wait'))
+        self.assertEqual(audit_replay(rows, result, shapes)['status'], 'provenance_only')
+
+        second['reason'] = 'shortest-predicted-service'
+        with self.assertRaisesRegex(ValueError, 'Dispatch violates recorded scheduling policy'):
+            audit_replay(rows, result, shapes)
 
     def test_saved_bundle_hash_summary_and_allocator_budget_checks(self):
         for slo in (None, 100):

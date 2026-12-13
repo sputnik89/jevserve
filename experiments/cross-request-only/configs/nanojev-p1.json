@@ -1,8 +1,0 @@
-{
-  "checkpoint_dir": "models/nanojev",
-  "precision": "fp32",
-  "batch_questions": 4,
-  "cache_tokens": 4096,
-  "seed": 0,
-  "memory_components": false
-}

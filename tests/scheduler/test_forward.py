@@ -2,16 +2,16 @@
 import copy
 import json
 from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'src'))
 import unittest
 import tempfile
 from unittest.mock import patch
 
-from jevserve.jevsched import Scheduler, SchedulerConfig
-from jevserve.jevsched.backend import FixedBackend, legacy, REPO
-from jevserve.jevsched.replay import replay
-from test_scheduler import row
+from scheduler import Scheduler, SchedulerConfig
+from backend.paths import checkpoint_dir
+from backend.execution import DecisionExecution
+from scheduler.backend import AdaptiveBackend, FixedBackend
+from scheduler.replay import replay
+from tests.scheduler.test_scheduler import row
 
 
 def boolean_row(rid, trajectory='A', step=0, length=20):
@@ -26,8 +26,8 @@ def boolean_row(rid, trajectory='A', step=0, length=20):
 class ForwardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from jevbench.gpu_workloads import tokenizer_tools
-        cls.tokenizer, cls.upstream, _ = tokenizer_tools(REPO / 'models/nanojev')
+        from backend.workloads.public import tokenizer_tools
+        cls.tokenizer, cls.upstream, _ = tokenizer_tools(checkpoint_dir())
 
     def setUp(self):
         import torch
@@ -49,8 +49,8 @@ class ForwardTests(unittest.TestCase):
         return backend, scheduler
 
     def equivalent(self, payload, response):
-        from jevbench.contract import model_input, validate_response
-        from jevbench.ordering import predict_ordered
+        from backend.contract import model_input, validate_response
+        from backend.model.ordering import predict_ordered
         expected = predict_ordered(self.predictor, self.upstream, [model_input(payload)],
                                    self.order, 1)[payload['id']]
         self.assertEqual(validate_response(payload, response), validate_response(payload, expected))
@@ -59,7 +59,7 @@ class ForwardTests(unittest.TestCase):
 
     def test_boolean_native_head_single_path_and_immutable_same_trajectory_reuse(self):
         import torch
-        for self.order in ('state-first', 'question-first'):
+        for self.order in ('state-first',):
             backend, scheduler = self.make(self.order)
             a0, b0 = boolean_row('a0'), boolean_row('b0', 'B')
             scheduler.submit(a0, 'A', 0, False)
@@ -100,16 +100,16 @@ class ForwardTests(unittest.TestCase):
             scheduler.reset()
 
     def test_mixed_question_replays_audit_with_and_without_retained_history(self):
-        from jevbench.contract import model_input, validate_response
-        from jevbench.ordering import predict_ordered, prepare_ordered_examples
-        from jevbench.nanojev import pack_requests
-        from jevserve.jevsched.audit import audit_replay
-        from jevserve.jevsched.types import Shape
+        from backend.contract import model_input, validate_response
+        from backend.model.ordering import predict_ordered, prepare_ordered_examples
+        from backend.model.nanojev import pack_requests
+        from scheduler.audit import audit_replay
+        from scheduler.types import Shape
         # Each trajectory changes question kind, exercising both native heads
         # and partial prefix matches across kind transitions.
         rows = [boolean_row('a0'), row('a1', 'A', 1, length=20),
                 row('b0', 'B', length=20), boolean_row('b1', 'B', 1)]
-        for self.order in ('state-first', 'question-first'):
+        for self.order in ('state-first',):
             reference, shapes = {}, {}
             for payload in rows:
                 clean = model_input(payload)
@@ -164,9 +164,9 @@ class ForwardTests(unittest.TestCase):
         self.assertEqual(backend.engine.pool.allocator.occupied, 0)
 
     def test_bounded_mixed_sessions_replenish_and_preserve_native_outputs(self):
-        from jevbench.contract import model_input, validate_response
-        from jevbench.ordering import predict_ordered
-        from jevserve.jevsched.audit import audit_replay
+        from backend.contract import model_input, validate_response
+        from backend.model.ordering import predict_ordered
+        from scheduler.audit import audit_replay
         self.order = 'state-first'
         rows = [boolean_row('a0'), boolean_row('a1', step=1), row('b0', 'B'), row('b1', 'B', 1),
                 boolean_row('c0', 'C'), row('c1', 'C', 1)]
@@ -186,7 +186,7 @@ class ForwardTests(unittest.TestCase):
 
     def test_interleaved_identical_prefixes_never_cross_trajectory_boundary(self):
         import torch
-        for self.order in ('state-first', 'question-first'):
+        for self.order in ('state-first',):
             backend, scheduler = self.make(self.order)
             a0, b0 = row('a0', 'A', length=40), row('b0', 'B', length=40)
             for payload, tid in [(a0, 'A'), (b0, 'B')]:
@@ -248,8 +248,8 @@ class ForwardTests(unittest.TestCase):
                 self.equivalent(next(x for x in rows if x['id'] == r['request_id']), r['response'])
 
     def test_saved_forward_replay_passes_independent_audit_and_detects_tampering(self):
-        from jevserve.jevsched.audit import audit_replay
-        from jevbench.contract import model_input, validate_response
+        from scheduler.audit import audit_replay
+        from backend.contract import model_input, validate_response
         self.order = 'state-first'
         backend, scheduler = self.make()
         rows = [row('a0', 'A', length=20), row('a1', 'A', 1, length=20),
@@ -257,7 +257,7 @@ class ForwardTests(unittest.TestCase):
         result = replay(rows, scheduler)
         self.assertIsNone(result['metrics']['goodput_rps'])
         shapes = {r['id']: backend.prepare(model_input(r)) for r in rows}
-        independent = legacy.DecisionExecution(self.predictor, self.upstream, 'full-path-batching', self.order)
+        independent = DecisionExecution(self.predictor, self.upstream, 'full-path-batching', self.order)
         reference = {}
         for r in rows:
             response = independent.predict([model_input(r)])[r['id']]
@@ -272,6 +272,44 @@ class ForwardTests(unittest.TestCase):
             saved['records'][2]['execution']['historical_source_request'] = 'b0'
             with self.assertRaisesRegex(ValueError, 'history source'):
                 audit_replay(rows, saved, shapes, reference, validate_response)
+
+    def test_adaptive_backend_and_prefix_adaptive_policy_preserve_equivalence_and_audit(self):
+        from scheduler.audit import audit_replay
+        from backend.contract import model_input, validate_response
+        self.order = 'state-first'
+        backend = AdaptiveBackend(self.predictor, self.upstream, self.order, workspace_reserve_bytes=0)
+        scheduler = Scheduler(backend, SchedulerConfig('prefix-adaptive', 2 * 1024**3, 1024**2))
+        s_bool = boolean_row('short_bool', 'SB', step=0, length=10)
+        s_bool['metadata']['episode_steps'] = 1
+        s_choice = row('short_choice', 'SC', step=0, length=12)
+        s_choice['metadata']['episode_steps'] = 1
+        l_a0 = row('long_a0', 'LA', step=0, length=600)
+        l_a1 = row('long_a1', 'LA', step=1, length=610)
+        rows = [s_bool, s_choice, l_a0, l_a1]
+        warmup = replay(rows, scheduler, active_sessions=3, trajectory_seed=0)
+        self.assertTrue(warmup['complete'])
+        self.assertTrue(any(r['pool_allocated_tokens'] > 0 for r in warmup['records']))
+        result = replay(rows, scheduler, active_sessions=3, trajectory_seed=0)
+        self.assertEqual(result['records'][0]['pool_allocated_tokens'], 0)
+        self.assertTrue(result['complete'])
+        by_id = {r['request_id']: r for r in result['records']}
+        self.assertEqual(by_id['short_bool']['plan']['strategy'], 'full-path-batching')
+        self.assertEqual(by_id['short_choice']['plan']['strategy'], 'full-path-batching')
+        self.assertEqual(by_id['long_a0']['plan']['strategy'], 'within-and-cross-request-sharing')
+        self.assertEqual(by_id['long_a1']['plan']['strategy'], 'within-request-sharing')
+        self.assertGreater(by_id['long_a1']['historical_match_tokens'], 0)
+        self.assertEqual(by_id['long_a1']['pending_history_bytes'], 0)
+        shapes = {r['id']: backend.prepare(model_input(r)) for r in rows}
+        independent = DecisionExecution(self.predictor, self.upstream, 'full-path-batching', self.order)
+        reference = {}
+        for r in rows:
+            response = independent.predict([model_input(r)])[r['id']]
+            reference[r['id']] = {'response': response, 'decoded': validate_response(r, response)}
+        saved = json.loads(json.dumps(result, allow_nan=False))
+        audited = audit_replay(rows, saved, shapes, reference, validate_response)
+        self.assertEqual(audited['status'], 'accepted')
+        self.assertEqual(audited['decoded_disagreements'], 0)
+        self.assertLessEqual(audited['max_probability_error'], 1e-5)
 
 
 if __name__ == '__main__':

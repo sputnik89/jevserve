@@ -10,11 +10,13 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.scripts]
-jevbench = "jevbench.cli:main"
+jevserve = "backend.cli:main"
+jevbench = "backend.cli:main"
+jevsched = "scheduler.cli.run:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["jevbench*", "jevserve*"]
+include = ["backend*", "scheduler*"]
 
 [tool.setuptools.package-data]
-jevbench = ["*-release.json", "NANOJEV_LICENSE.txt"]
+"backend.model" = ["*-release.json", "NANOJEV_LICENSE.txt"]
